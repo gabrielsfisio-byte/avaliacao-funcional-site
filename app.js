@@ -87,6 +87,8 @@ function responseLines(k,r){
  if(status==='LEGACY_INVALID'||status==='INVALID_INPUT'||!q){lines.push('Respostas originais: '+JSON.stringify(r.rawAnswers??r.answers??r.activities??null));return lines;}
  lines.push(...scoreLines(k,r),'Método: '+SCORING_VERSION,'Fonte: '+meta.source,'Validação brasileira: '+meta.brazilSource,'Regra de ausência: '+meta.missing);
  if(meta.note)lines.push('Escopo: '+meta.note);
+ const vistas=helpItems(r);
+ if(vistas&&vistas.length)lines.push('Explicações na tela: '+(vistas.length===r.rawAnswers.length?'todas as perguntas':(vistas.length>1?'perguntas ':'pergunta ')+juntaE(vistas))+(/^\d\d\/\d\d\/\d{4}$/.test(r.help.version)?' (textos de '+r.help.version+')':''));
  if(status==='VALID_OFFICIAL')lines.push('Memória de cálculo: '+JSON.stringify(r.calculation));
  r.rawAnswers.forEach((v,i)=>{
   const label=q.type==='sections'?q.data[i][0]:q.items[i];
@@ -270,6 +272,27 @@ function haqReminderHtml(p){
  if(!(p&&p.responses&&p.responses.haq)) return '';
  return `<div class="aviso ambar curto"><strong>Lembrete para o laudo (HAQ):</strong> ${HAQ_AIDS_REMINDER}</div>`;
 }
+/* Explicações simples embaixo das perguntas (ITEM_HELP). Ao concluir, cada questionário guarda em r.help os números das
+   perguntas que mostraram explicação e a data dos textos. A frase do laudo sai só desse registro: sem registro, não se afirma nada. */
+function helpShown(k){ return {version:ITEM_HELP_DATE,items:Object.keys(ITEM_HELP[k]||{}).map(i=>+i+1)}; }
+function helpItems(r){ const n=Array.isArray(r&&r.rawAnswers)?r.rawAnswers.length:0, h=r&&r.help; return h&&Array.isArray(h.items)?[...new Set(h.items)].filter(x=>Number.isInteger(x)&&x>0&&x<=n):null; }
+function juntaE(a){ return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]; }
+function helpNote(p){
+ const com=[],sem=[];
+ instrumentEntries(p&&p.responses).forEach(([k,r])=>{
+  const q=QUESTIONNAIRES[k], nome=k==='quickdash_trab'?'QuickDASH (módulo trabalho)':q?nomeCurto(q):k, itens=helpItems(r);
+  if(!itens){ const d=new Date((r&&(r.answeredAt||r.completedAt))||NaN); sem.push(nome+(isNaN(d)?'':' (respondido em '+d.toLocaleDateString('pt-BR')+')')); }
+  else if(itens.length) com.push(nome+(itens.length===r.rawAnswers.length?' (nas '+itens.length+' perguntas)':' (em '+itens.length+' das '+r.rawAnswers.length+' perguntas)'));
+ });
+ if(!com.length) return null;
+ const v=com.length>1;
+ return {frase:'Durante o preenchimento, apareceram na tela explicações em linguagem simples, aprovadas pelo fisioterapeuta, abaixo de perguntas '+(v?'destes questionários':'deste questionário')+': '+juntaE(com)+'. As explicações não fazem parte '+(v?'dos questionários':'do questionário')+' e não alteraram as perguntas, as opções de resposta nem o cálculo das notas.',
+  sem:sem.length?'Não cite as explicações para '+juntaE(sem)+': '+(sem.length>1?'esses questionários não têm':'esse questionário não tem')+' registro do que apareceu na tela.':''};
+}
+function helpNoteHtml(p){
+ const n=helpNote(p); if(!n) return '';
+ return `<div class="aviso azul curto"><strong>Frase para o laudo (explicações nas perguntas):</strong> ${escapeHtml(n.frase)}</div>${n.sem?`<div class="aviso ambar curto"><strong>Atenção:</strong> ${escapeHtml(n.sem)}</div>`:''}`;
+}
 const CUSTOM_KEY='__custom';
 function customOf(p){ const c=p&&p.responses&&p.responses[CUSTOM_KEY]; return (c&&Array.isArray(c.questions)&&c.questions.length)?c:null; }
 function instrumentEntries(resp){ return Object.entries(resp||{}).filter(([k])=>k!==CUSTOM_KEY); }
@@ -293,6 +316,8 @@ function buildReportText(p){
  const lines=['AVALIAÇÃO FUNCIONAL — '+p.name,'Registro criado em: '+new Date(p.created_at).toLocaleString('pt-BR'),''];
  instrumentEntries(p.responses).forEach(([k,r])=>lines.push('='.repeat(60),(effectiveStatus(k,r)==='LEGACY_INVALID'?LEGACY_INSTRUMENTS[k]?.title:QUESTIONNAIRES[k]?.title)||k,'Status: '+statusLabel(effectiveStatus(k,r)),...responseLines(k,r),''));
  if(p.responses&&p.responses.haq) lines.push('LEMBRETE PARA O LAUDO (HAQ): '+HAQ_AIDS_REMINDER,'');
+ const help=helpNote(p);
+ if(help) lines.push('FRASE PARA O LAUDO (explicações nas perguntas): '+help.frase,...(help.sem?['ATENÇÃO: '+help.sem]:[]),'');
  lines.push(...customLines(customOf(p)));
  lines.push(...ifbrLines(p));
  lines.push(...flagsLines(p));
@@ -876,6 +901,7 @@ const LEGACY_SCHEMA = {
 const ICT_DISEASE_CATEGORIES = Object.freeze(['Nenhuma','1 doença','2 doenças','3 doenças','4 doenças','5 ou mais doenças']);
 /* Explicações que aparecem ABAIXO da pergunta. Não fazem parte do questionário: pergunta, opções e contas não mudam.
    Sinal no começo: "!" = Para responder; "=" = sem título; sem sinal = Em outras palavras. */
+const ITEM_HELP_DATE='21/12/2026'; // data em que estes textos entraram no site; trocar quando os textos mudarem
 const ITEM_HELP = {
  odi:{0:"!Escolha a frase que mais parece com você HOJE. Se duas frases parecerem certas, escolha a que descreve melhor o seu problema.",2:"“Convenientemente posicionados” quer dizer num lugar fácil de pegar, como em cima de uma mesa.",6:"“Perturbado” quer dizer atrapalhado. “Ocasionalmente” quer dizer de vez em quando.",7:"!Se não tem vida sexual por um motivo que não é a dor, ou se preferir não responder, toque em “Deixar este item sem resposta”.",8:"Vida social é estar com outras pessoas: visitar, passear, ir a festas. “Ao meu lar” quer dizer só em casa.",9:"Aqui é andar de ônibus, carro ou táxi, não a pé. O tempo nas respostas é o do trajeto."},
  quickdash:{0:"!Pense na semana passada. Não importa qual mão ou braço você usa: responda sobre a sua habilidade de fazer a atividade.",1:"!Se você não fez isso na semana passada, responda a dificuldade que teria se fizesse.",2:"!Se você não fez isso na semana passada, responda a dificuldade que teria se fizesse.",3:"!Se você não fez isso na semana passada, responda a dificuldade que teria se fizesse.",4:"!Se você não fez isso na semana passada, responda a dificuldade que teria se fizesse.",5:"!Se você não fez isso na semana passada, responda a dificuldade que teria se fizesse.",8:"=Agora: a gravidade dos sintomas na semana passada."},
@@ -1667,6 +1693,14 @@ function runSelfTests(){
   check('Perguntas: não entram como questionário',instrumentEntries(fake.responses).length===0);
   const txt=buildReportText(fake); check('Perguntas: aparecem no relatório',txt.includes('Pergunta B?')&&txt.includes('Resposta B'));
   check('Perguntas: aparecem no painel',customHtml(fake).includes('Resposta A'));}
+ {const com=k=>({...validateAndScore(k,testFixture(k,1)),help:helpShown(k)}), sem=validateAndScore('rmdq',testFixture('rmdq',1));
+  const p={name:'T',created_at:new Date().toISOString(),responses:{odi:com('odi'),whodas:com('whodas'),psfs:com('psfs'),rmdq:sem}}, n=helpNote(p), txt=buildReportText(p);
+  check('Explicações: a frase cita só quem tem registro',n.frase.includes('ODI (em ')&&n.frase.includes('WHODAS 2.0 (nas 12 perguntas)')&&!/RMDQ|PSFS/.test(n.frase));
+  check('Explicações: sem registro fica separado',n.sem.includes('RMDQ (respondido em ')&&!n.sem.includes('PSFS'));
+  check('Explicações: aparecem no relatório e no painel',txt.includes(n.frase)&&txt.includes(n.sem)&&txt.includes('Explicações na tela: perguntas ')&&txt.includes('Explicações na tela: todas as perguntas (textos de '+ITEM_HELP_DATE+')')&&helpNoteHtml(p).includes('WHODAS'));
+  check('Explicações: resposta antiga não gera frase',helpNote({responses:{rmdq:sem}})===null&&!buildReportText({name:'T',created_at:p.created_at,responses:{rmdq:sem}}).includes('EXPLICA'));
+  check('Explicações: registro estragado não gera frase',helpNote({responses:{odi:{...com('odi'),help:{version:'<b>',items:['<b>',0,99,null,1.5]}}}})===null);
+  check('Explicações: o registro não muda a validade da nota',effectiveStatus('odi',com('odi'))==='VALID_OFFICIAL');}
  {const f=ifbrEmpty(); f.own=Array(41).fill(100); let s=ifbrSummary(f);
   check('IFBr: máximo 4100',s.own.total===4100); check('IFBr: projeção 8200 insuficiente',s.projection===8200&&s.projectionClass.startsWith('Pontuação insuficiente'));
   f.own=Array(41).fill(25); s=ifbrSummary(f); check('IFBr: mínimo 1025, projeção grave',s.own.total===1025&&s.projectionClass.startsWith('Deficiência grave'));
@@ -1767,6 +1801,7 @@ async function dbSaveResponses(id, responses){
   if(checked.status!=='VALID_OFFICIAL') throw new Error('INVALID_INPUT: '+answerErrors(k,r.rawAnswers).join('; '));
   if(state.responsesLocal[k] && effectiveStatus(k,state.responsesLocal[k])==='LEGACY_INVALID') throw new Error('Histórico não pode ser sobrescrito. Gere uma nova atribuição.');
   responses[k]=(r.timing&&Number.isFinite(r.timing.seconds))?{...checked,timing:{startedAt:String(r.timing.startedAt||''),seconds:r.timing.seconds}}:checked;
+  if(r.help) responses[k]={...responses[k],help:r.help};
  }
  const persisted={...state.responsesLocal,...responses};
  const {data, error} = await supabase.rpc('save_submission_responses', {p_id:id, p_responses:persisted});
@@ -2301,7 +2336,7 @@ dashboard(){
     <div><button type="button" class="patient-name" id="abre-${p.id}" aria-expanded="${open}">${escapeHtml(p.name)}</button><div class="patient-meta">${new Date(p.created_at).toLocaleString('pt-BR')} · ${keys.length}/${(p.assigned&&p.assigned.length)?p.assigned.length:QORDER.length} questionários</div></div>
     <button type="button" class="del-link" data-del="${p.id}">excluir</button>
    </div>
-   <div class="patient-body ${open?'open':''}">${open?actionsHtml+inner+haqReminderHtml(p)+flagsHtml(p)+customHtml(p)+ifbrCardHtml(p):''}</div>
+   <div class="patient-body ${open?'open':''}">${open?actionsHtml+inner+haqReminderHtml(p)+helpNoteHtml(p)+flagsHtml(p)+customHtml(p)+ifbrCardHtml(p):''}</div>
   </article>`;
  }).join('');
  const now=new Date(), upcomingSlots=(state.slots||[]).filter(s=>new Date(s.slot_time)>=now);
@@ -2513,6 +2548,7 @@ function bind(){
    if(state.qIndex < total-1){ state.qIndex++; render(); return; }
    const result = validateAndScore(state.qKey, state.qAnswers);
    if(state.qStartedAt){ result.timing={startedAt:new Date(state.qStartedAt).toISOString(),seconds:Math.round((Date.now()-state.qStartedAt)/1000)}; }
+   result.help=helpShown(state.qKey);
    if(!canAdministerInstrument(state.qKey)){ alert(BLOCKED_MESSAGE); return; }
    if(result.status!=='VALID_OFFICIAL'){ alert(STATUS_MESSAGES[result.status]+' '+answerErrors(state.qKey,state.qAnswers).join('; ')); return; }
    $('nextBtn').disabled = true; $('nextBtn').textContent='Salvando...';

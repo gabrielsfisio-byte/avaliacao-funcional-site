@@ -99,6 +99,7 @@ input.forte[type=text],textarea.forte{border-width:2px;border-color:var(--titulo
 .aviso p{margin:0 0 9px;}
 .aviso>:last-child{margin-bottom:0;}
 .aviso.curto{padding:13px 16px;font-size:1.0625rem;}
+.score-line+.aviso{margin-top:14px;}
 .aviso.ambar{background:linear-gradient(135deg,#FFF9EA,#FFEFC8);border-color:#B98718;}
 .aviso.ambar h2,.aviso.ambar .ico{color:var(--ambar-t);}
 .aviso.curto>p>.ico{vertical-align:-.28em;margin-right:7px;}
