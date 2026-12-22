@@ -5,41 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Compromissos dos leads — Gabriel dos Santos</title>
-<link rel="stylesheet" href="agenda.css?v=20261103">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" href="marca-simbolo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bellefair&family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="vidro.css?v=20261221">
+<link rel="stylesheet" href="agenda.css?v=20261221">
+<script>try{if(localStorage.getItem('letra-grande')==='1')document.documentElement.classList.add('letra-g')}catch(e){}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="config.js"></script>
-<script defer src="agenda.js?v=20261103"></script>
+<script defer src="agenda.js?v=20261221"></script>
 </head>
 <body>
 <div class="agenda-app">
- <header class="agenda-top">
-  <div><p class="eyebrow">SEU PAINEL PROFISSIONAL</p><p class="brand">Gabriel dos Santos</p></div>
-  <nav aria-label="Navegação do profissional"><a href="index.html">AVALIAÇÕES</a><button id="agendaLogout" type="button" hidden>SAIR</button></nav>
- </header>
+ <header class="topbar"><div class="topo-linha">
+  <img class="topo-simbolo" src="marca-simbolo.svg" alt="" width="32" height="36">
+  <div class="brand"><strong class="nome">Gabriel dos Santos</strong><small>Seu painel profissional</small></div>
+  <nav aria-label="Navegação do profissional"><a class="mode-toggle" href="index.html">Avaliações</a><button class="mode-toggle" id="agendaLogout" type="button" hidden>Sair</button></nav>
+ </div></header>
  <main>
-  <div id="agendaLoading" class="card loading" role="status">Conferindo seu acesso…</div>
-  <section id="agendaGate" class="card login" aria-labelledby="loginTitle" hidden>
-   <p class="eyebrow">ÁREA DO PROFISSIONAL</p><h1 id="loginTitle">Seus compromissos, em um só lugar.</h1>
+  <div id="agendaLoading" class="card vidro loading" role="status">Conferindo seu acesso…</div>
+  <section id="agendaGate" class="card vidro login" aria-labelledby="loginTitle" hidden>
+   <p class="eyebrow">Área do profissional</p><h1 id="loginTitle">Seus compromissos, em um só lugar.</h1>
    <p class="muted">Entre com o mesmo PIN que você usa no painel de avaliação.</p>
    <form id="agendaLoginForm"><label for="agendaPin">PIN de acesso</label><input id="agendaPin" type="password" inputmode="numeric" pattern="[0-9]+" maxlength="6" autocomplete="current-password" required>
-    <p id="agendaLoginError" class="error" role="alert" hidden></p><button class="button primary" id="agendaLogin" type="submit">ENTRAR NA AGENDA</button>
+    <p id="agendaLoginError" class="error" role="alert" hidden></p><button class="button primary" id="agendaLogin" type="submit">Entrar na agenda</button>
    </form>
   </section>
   <section id="agendaDashboard" hidden aria-labelledby="agendaTitle">
-   <div class="page-heading"><div><p class="eyebrow">QUEM COMBINOU DE VOLTAR</p><h1 id="agendaTitle">Compromissos dos leads</h1><p class="muted">Telefone, data combinada e o próximo passo.</p></div><button class="button primary" type="button" id="agendaNew">+ NOVO COMPROMISSO</button></div>
+   <div class="page-heading"><div><p class="eyebrow">Quem combinou de voltar</p><h1 id="agendaTitle">Compromissos dos leads</h1><p class="muted">Telefone, data combinada e o próximo passo.</p></div><button class="button primary" type="button" id="agendaNew">+ Novo compromisso</button></div>
    <div id="agendaNotice" class="notice" role="status" hidden></div>
-   <div id="agendaError" class="error-box" role="alert" hidden><p id="agendaErrorText"></p><button class="button secondary" id="agendaRetry" type="button">TENTAR NOVAMENTE</button></div>
+   <div id="agendaError" class="error-box" role="alert" hidden><p id="agendaErrorText"></p><button class="button secondary" id="agendaRetry" type="button">Tentar novamente</button></div>
    <div class="summary" aria-label="Compromissos em aberto">
-    <button type="button" data-period="today"><span>PARA HOJE</span><strong id="agendaTodayCount">0</strong></button>
-    <button type="button" data-period="overdue"><span>ATRASADOS</span><strong id="agendaOverdueCount">0</strong></button>
-    <button type="button" data-period="upcoming"><span>PRÓXIMOS</span><strong id="agendaUpcomingCount">0</strong></button>
+    <button type="button" data-period="today"><span>Para hoje</span><strong id="agendaTodayCount">0</strong></button>
+    <button type="button" data-period="overdue"><span>Atrasados</span><strong id="agendaOverdueCount">0</strong></button>
+    <button type="button" data-period="upcoming"><span>Próximos</span><strong id="agendaUpcomingCount">0</strong></button>
    </div>
    <div class="card tools">
     <label class="sr-only" for="agendaSearch">Buscar pelo nome ou telefone</label><input id="agendaSearch" type="search" placeholder="Buscar nome ou telefone…" autocomplete="off">
-    <div class="tool-row"><label for="agendaStatus">Mostrar<select id="agendaStatus"><option value="open">Em aberto</option><option value="all">Todos os status</option><option value="pending">Retomar contato</option><option value="contacted">Contato realizado</option><option value="paid">Pago</option><option value="closed">Encerrado</option></select></label><button class="button secondary" id="agendaRefresh" type="button">ATUALIZAR</button></div>
-    <div class="periods" role="group" aria-label="Período"><button type="button" data-period="today">HOJE</button><button type="button" data-period="overdue">ATRASADOS</button><button type="button" data-period="upcoming">PRÓXIMOS</button><button type="button" data-period="all">TODOS</button></div>
-    <div id="agendaSelectedDate" class="selected-day" hidden><span></span><button type="button" id="agendaClearDay">LIMPAR DIA ×</button></div>
-    <details id="agendaCalendar"><summary>VER CALENDÁRIO</summary><div class="calendar-head"><button id="agendaPrevMonth" type="button" aria-label="Mês anterior">←</button><h2 id="agendaMonthTitle"></h2><button id="agendaNextMonth" type="button" aria-label="Próximo mês">→</button></div><div id="agendaCalendarGrid" class="calendar-grid" role="group" aria-label="Selecione um dia"></div><p class="calendar-help">O ponto indica compromissos no status selecionado. Toque no dia para ver os contatos.</p></details>
+    <div class="tool-row"><label for="agendaStatus">Mostrar<select id="agendaStatus"><option value="open">Em aberto</option><option value="all">Todos os status</option><option value="pending">Retomar contato</option><option value="contacted">Contato realizado</option><option value="paid">Pago</option><option value="closed">Encerrado</option></select></label><button class="button secondary" id="agendaRefresh" type="button">Atualizar</button></div>
+    <div class="periods" role="group" aria-label="Período"><button type="button" data-period="today">Hoje</button><button type="button" data-period="overdue">Atrasados</button><button type="button" data-period="upcoming">Próximos</button><button type="button" data-period="all">Todos</button></div>
+    <div id="agendaSelectedDate" class="selected-day" hidden><span></span><button type="button" id="agendaClearDay">Limpar dia ×</button></div>
+    <details id="agendaCalendar"><summary>Ver calendário</summary><div class="calendar-head"><button id="agendaPrevMonth" type="button" aria-label="Mês anterior">←</button><h2 id="agendaMonthTitle"></h2><button id="agendaNextMonth" type="button" aria-label="Próximo mês">→</button></div><div id="agendaCalendarGrid" class="calendar-grid" role="group" aria-label="Selecione um dia"></div><p class="calendar-help">O ponto indica compromissos no status selecionado. Toque no dia para ver os contatos.</p></details>
    </div>
    <div class="list-heading"><h2 id="agendaListTitle">Compromissos para hoje</h2><p id="agendaListCount" class="muted"></p></div>
    <div id="agendaList" aria-live="polite"></div>
@@ -48,7 +56,7 @@
  </main>
 </div>
 <dialog id="agendaEditor" aria-labelledby="editorTitle">
- <div class="editor-head"><div><p class="eyebrow">SEU PRÓXIMO CONTATO</p><h2 id="editorTitle">Novo compromisso</h2></div><button class="icon-button" type="button" id="agendaCloseEditor" aria-label="Fechar formulário">×</button></div>
+ <div class="editor-head"><div><p class="eyebrow">Seu próximo contato</p><h2 id="editorTitle">Novo compromisso</h2></div><button class="icon-button" type="button" id="agendaCloseEditor" aria-label="Fechar formulário">×</button></div>
  <form id="agendaEditorForm">
   <div class="editor-fields">
    <label for="leadName">Nome <span>(opcional)</span></label><input id="leadName" type="text" maxlength="120" autocomplete="off" placeholder="Como você identifica essa pessoa">
@@ -60,7 +68,7 @@
    <label for="leadNote">Próximo passo / observação <span>(opcional)</span></label><textarea id="leadNote" rows="3" maxlength="1500" placeholder="Ex.: combinou de retornar depois que receber."></textarea>
    <p id="agendaFormError" class="error" role="alert" hidden></p>
   </div>
-  <div class="editor-actions"><button class="button secondary" type="button" id="agendaCancelEditor">CANCELAR</button><button class="button primary" id="agendaSave" type="submit">SALVAR COMPROMISSO</button></div>
+  <div class="editor-actions"><button class="button secondary" type="button" id="agendaCancelEditor">Cancelar</button><button class="button primary" id="agendaSave" type="submit">Salvar compromisso</button></div>
  </form>
 </dialog>
 </body>

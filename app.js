@@ -100,7 +100,7 @@ function responseLines(k,r){
  });
  return lines;
 }
-function renderItemDetail(k,r){return responseLines(k,r).map(t=>'<div style="padding:9px 0;border-bottom:1px dashed var(--line)">'+escapeHtml(t)+'</div>').join('');}
+function renderItemDetail(k,r){return responseLines(k,r).map(t=>'<div class="linha">'+escapeHtml(t)+'</div>').join('');}
 /* ===== IFBr-A — Índice de Funcionalidade Brasileiro (Portaria Interministerial AGU/MPS/MF/SEDH/MP nº 1/2014) =====
    Preenchido pelo profissional, não pelo paciente. Guardado na coluna própria "ifbr" (o paciente não tem acesso). */
 const IFBR_DOMAINS=[
@@ -157,9 +157,9 @@ function ifbrLines(p){
  return L;
 }
 function ifbrCardHtml(p){
- const f=p.ifbr; let res='<span style="color:var(--muted)">Ainda não preenchido.</span>';
+ const f=p.ifbr; let res='Ainda não preenchido.';
  if(f){ const s=ifbrSummary(f); res = s.own.complete ? `Sua pontuação: <strong>${s.own.total}</strong>/4.100 · projeção: <strong>${s.projection}</strong> — ${escapeHtml(s.projectionClass)}${s.inss!=null?`<br>INSS registrado: <strong>${s.inss}</strong> — ${escapeHtml(s.inssClass)} · ${s.divergences.length} divergência(s)`:''}` : `Em andamento: ${s.own.filled}/41 atividades pontuadas.`; }
- return `<div class="score-line" style="flex-direction:column;align-items:stretch;"><div class="sname">IFBr-A — sua avaliação de funcionalidade</div><div class="sdetail" style="margin-bottom:8px;">${res}</div><button class="btn btn-ghost" data-ifbr-open="${p.id}" style="font-size:13px;padding:10px;">📋 ${f?'Abrir / editar IFBr-A':'Preencher IFBr-A'}</button></div>`;
+ return `<div class="score-line"><div class="sname">IFBr-A — sua avaliação de funcionalidade</div><div class="sdetail">${res}</div><button type="button" class="btn btn-ghost largo" data-ifbr-open="${p.id}">${ico('ficha')}${f?'Abrir / editar IFBr-A':'Preencher IFBr-A'}</button></div>`;
 }
 
 /* ===== PONTOS PARA ESCLARECER — checagem de coerência entre respostas (uso exclusivo do profissional) =====
@@ -253,10 +253,10 @@ function consistencyFlags(p){
 }
 function flagsHtml(p){
  const f=consistencyFlags(p);
- const head=`<div class="sname">Pontos para esclarecer${f.length?' ('+f.length+')':''}</div><div class="sdetail" style="margin-bottom:6px;">Visível só para você. Divergência não é prova de exagero: use para perguntar e esclarecer na teleconsulta.</div>`;
- if(!f.length) return `<div class="score-line" style="flex-direction:column;align-items:stretch;">${head}<div style="font-size:13.5px;color:var(--r1-txt);">Nenhuma divergência encontrada entre as respostas.</div></div>`;
- const col={'Atenção':['var(--r4-bg)','var(--r4-txt)'],'Contradição':['var(--r3-bg)','var(--r3-txt)'],'Padrão':['var(--r2-bg)','var(--r2-txt)']};
- return `<div class="score-line" style="flex-direction:column;align-items:stretch;">${head}${f.map(x=>`<div style="border-left:4px solid ${col[x.nivel][1]};background:${col[x.nivel][0]};border-radius:8px;padding:10px 12px;margin:6px 0;"><div style="font-size:12px;font-weight:700;color:${col[x.nivel][1]};text-transform:uppercase;">${x.nivel}</div><div style="font-weight:600;font-size:14px;margin:2px 0 4px;">${escapeHtml(x.titulo)}</div>${x.detalhe.map(d=>`<div style="font-size:13px;">• ${escapeHtml(d)}</div>`).join('')}<div style="font-size:13px;margin-top:6px;"><strong>Pergunta sugerida:</strong> ${escapeHtml(x.pergunta)}</div></div>`).join('')}</div>`;
+ const head=`<div class="sname">Pontos para esclarecer${f.length?' ('+f.length+')':''}</div><div class="sdetail">Visível só para você. Divergência não é prova de exagero: use para perguntar e esclarecer na teleconsulta.</div>`;
+ if(!f.length) return `<div class="score-line">${head}<p class="enviada">${ico('certo')}Nenhuma divergência encontrada entre as respostas.</p></div>`;
+ const cor={'Atenção':'atencao','Contradição':'contradicao','Padrão':'padrao'};
+ return `<div class="score-line">${head}${f.map(x=>`<div class="ponto ${cor[x.nivel]}"><div class="ponto-nivel">${x.nivel}</div><h3>${escapeHtml(x.titulo)}</h3>${x.detalhe.map(d=>`<p>• ${escapeHtml(d)}</p>`).join('')}<p><strong>Pergunta sugerida:</strong> ${escapeHtml(x.pergunta)}</p></div>`).join('')}</div>`;
 }
 function flagsLines(p){
  const f=consistencyFlags(p); if(!f.length) return [];
@@ -268,7 +268,7 @@ function flagsLines(p){
 const HAQ_AIDS_REMINDER='A tese de Ferraz (1990) diz que, quando o paciente faz a atividade com apoio, bengala ou órtese, a nota do componente sobe automaticamente para 3. No HAQ-DI de Stanford, a mesma regra sobe para 2, não para 3. Como o formulário não tem a seção perguntando sobre dispositivos, o site não aplica esse ajuste. Se o paciente usar bengala ou órtese, considere no laudo, citando a regra da tese.';
 function haqReminderHtml(p){
  if(!(p&&p.responses&&p.responses.haq)) return '';
- return `<div style="background:var(--r2-bg);border:2px solid var(--r2-txt);border-radius:10px;padding:12px 14px;margin:8px 0;font-size:13.5px;line-height:1.5;"><strong>📌 Lembrete para o laudo (HAQ):</strong> ${HAQ_AIDS_REMINDER}</div>`;
+ return `<div class="aviso ambar curto"><strong>Lembrete para o laudo (HAQ):</strong> ${HAQ_AIDS_REMINDER}</div>`;
 }
 const CUSTOM_KEY='__custom';
 function customOf(p){ const c=p&&p.responses&&p.responses[CUSTOM_KEY]; return (c&&Array.isArray(c.questions)&&c.questions.length)?c:null; }
@@ -281,8 +281,8 @@ function customLines(c){
 }
 function customHtml(p){
  const c=customOf(p); if(!c) return '';
- const body=c.questions.map((q,i)=>`<div style="padding:9px 0;border-bottom:1px dashed var(--line);"><div style="font-weight:600;font-size:13.5px;">${i+1}. ${escapeHtml(q)}</div><div style="font-size:13.5px;margin-top:3px;white-space:pre-wrap;">${c.answers&&c.answers[i]?escapeHtml(c.answers[i]):'<span style="color:var(--muted)">sem resposta</span>'}</div></div>`).join('');
- return `<div class="score-line" style="flex-direction:column;align-items:stretch;"><div class="sname">Perguntas específicas do caso</div><div class="sdetail">${c.answeredAt?'Respondidas em '+new Date(c.answeredAt).toLocaleString('pt-BR'):((c.answers||[]).filter(Boolean).length?(c.answers||[]).filter(Boolean).length+' de '+c.questions.length+' respondidas até agora':'Aguardando resposta do paciente')}</div>${body}</div>`;
+ const body=c.questions.map((q,i)=>`<div class="linha"><strong>${i+1}. ${escapeHtml(q)}</strong><span>${c.answers&&c.answers[i]?escapeHtml(c.answers[i]):'sem resposta'}</span></div>`).join('');
+ return `<div class="score-line"><div class="sname">Perguntas específicas do caso</div><div class="sdetail">${c.answeredAt?'Respondidas em '+new Date(c.answeredAt).toLocaleString('pt-BR'):((c.answers||[]).filter(Boolean).length?(c.answers||[]).filter(Boolean).length+' de '+c.questions.length+' respondidas até agora':'Aguardando resposta do paciente')}</div>${body}</div>`;
 }
 function customPending(){ const c=state.responsesLocal&&state.responsesLocal[CUSTOM_KEY]; return !!(c&&Array.isArray(c.questions)&&c.questions.length&&!c.answeredAt); }
 const SpeechRec = (typeof window!=='undefined') && (window.SpeechRecognition||window.webkitSpeechRecognition);
@@ -1840,7 +1840,91 @@ async function dbBookSlot(id, name, phone){
 let state = { view:'landing', patientId:null, patientName:'', responsesLocal:{}, qKey:null, qIndex:0, qAnswers:[], patients:[], openPatient:null, authError:'', openDetails:{}, slots:[], scheduleStep:null, scheduleSlots:[], selectedSlotId:null };
 let justDoneTimer = null;
 const app = document.getElementById('app');
-function render(){ if(['instructions','wizard'].includes(state.view) && !canAdministerInstrument(state.qKey)){ alert(BLOCKED_MESSAGE); state.view='list'; } app.innerHTML = views[state.view](); bind(); }
+/* ---------- Visual: vidro líquido sobre off-white ----------
+   Só aparência: as perguntas, as opções e as contas ficam nos blocos acima e não dependem de nada daqui. */
+const ICONES={
+ certo:'<path d="M5 12.6l4.6 4.6L19 7.4"/>',
+ seta:'<path d="M9.2 5.6l6.4 6.4-6.4 6.4"/>',
+ alerta:'<path d="M12 4L2.8 19.6a1 1 0 0 0 .9 1.4h16.6a1 1 0 0 0 .9-1.4z"/><path d="M12 10v4.4"/><path d="M12 17.5v.1"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.4"/><path d="M12 7.5v.1"/>',
+ lapis:'<path d="M4 20l1-4.3L16.4 4.3a1.7 1.7 0 0 1 2.4 0l.9.9a1.7 1.7 0 0 1 0 2.4L8.3 19z"/>',
+ dica:'<path d="M9 17.5h6"/><path d="M10 20.5h4"/><path d="M12 3.5a6 6 0 0 0-3.6 10.8c.6.5.9 1 .9 1.7h5.4c0-.7.3-1.2.9-1.7A6 6 0 0 0 12 3.5z"/>',
+ lupa:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.4 4.4"/>',
+ copiar:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.6"/><path d="M15.5 5.5h-8a3 3 0 0 0-3 3v8"/>',
+ baixar:'<path d="M12 4v11"/><path d="M7 10.4l5 5 5-5"/><path d="M5 20h14"/>',
+ girar:'<path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.4"/><path d="M19.8 3.6v4.6h-4.6"/>',
+ link:'<path d="M10 13.6a4 4 0 0 0 5.8.3l3-3a4 4 0 0 0-5.7-5.7l-1.4 1.4"/><path d="M14 10.4a4 4 0 0 0-5.8-.3l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4"/>',
+ agenda:'<rect x="3.8" y="5.2" width="16.4" height="15" rx="3"/><path d="M3.8 10.2h16.4"/><path d="M8.2 3v4"/><path d="M15.8 3v4"/>',
+ ficha:'<path d="M6.5 3.5h7.6L19 8.4v10.1a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M14 3.8v4.8h4.8"/><path d="M8.2 13h7.6"/><path d="M8.2 16.6h5"/>'
+};
+function ico(n){ return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+ICONES[n]+'</svg>'; }
+function letraGrande(){ return !!document.documentElement?.classList?.contains('letra-g'); }
+function botaoLetra(){ const g=letraGrande(); return `<button type="button" class="btn-letra" data-letra aria-pressed="${g}" aria-label="${g?'Voltar a letra ao normal':'Aumentar a letra'}"><span aria-hidden="true">A<small>A</small></span>Letra</button>`; }
+/* Topo de vidro: título, linha de apoio, um botão opcional e, nas perguntas, o tubo de progresso. */
+function topo(titulo, apoio, {acao='', pct=null}={}){
+ return `<header class="topbar${acao?' com-acao':''}"><div class="topo-linha">
+   <img class="topo-simbolo" src="marca-simbolo.svg" alt="" width="30" height="33">
+   <div class="brand"><strong${titulo==='Gabriel dos Santos'?' class="nome"':''}>${titulo}</strong><small>${apoio}</small></div>${acao}${botaoLetra()}
+  </div>${pct===null?'':tubo(pct,'pergunta')}</header>`;
+}
+/* Barra de baixo: o botão de seguir fica sempre no mesmo lugar. */
+function barra(botoes,{dica='',erro=''}={}){ return `<div class="nevoa" aria-hidden="true"></div><div class="barra">${erro}${dica?`<p class="barra-dica">${dica}</p>`:''}<div class="navrow">${botoes}</div></div>`; }
+const TUBO_ANTES={};
+function tubo(pct, nome){ const de=TUBO_ANTES[nome]??pct; TUBO_ANTES[nome]=pct; return `<div class="tubo" role="progressbar" aria-label="Quanto você já respondeu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="--de:${de}%;--p:${pct}%"></i></div>`; }
+
+let telaAtual='', toque=null, leuTudo=false;
+const semMovimento=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function render(){
+ if(['instructions','wizard'].includes(state.view) && !canAdministerInstrument(state.qKey)){ alert(BLOCKED_MESSAGE); state.view='list'; }
+ const tela=[state.view,state.qKey,state.qIndex,state.customIdx,state.scheduleStep].join('|'), nova=tela!==telaAtual;
+ const volta=nova?null:guardaPosicao();
+ app.classList?.toggle('entra',nova); app.classList?.toggle('amplo',state.view==='dashboard');
+ app.innerHTML = views[state.view](); bind();
+ telaAtual=tela;
+ if(!nova){ devolvePosicao(volta); mostraGota(); mostraAviso(); return; }
+ leuTudo=false; window.scrollTo&&window.scrollTo(0,0); ajustaLeitura();
+}
+/* A tela é redesenhada a cada toque: cursor, foco do teclado, listas roladas e gavetas abertas voltam para onde estavam. */
+function guardaPosicao(){
+ const f=document.activeElement, todos=s=>app.querySelectorAll?[...app.querySelectorAll(s)]:[];
+ return { foco:f&&f!==document.body&&f.dataset?{id:f.id,val:f.dataset.val,campo:f.dataset.field,a:f.selectionStart,b:f.selectionEnd}:null,
+  rolagem:todos('[data-rola]').map(e=>[e.dataset.rola,e.scrollTop]), gavetas:todos('details[id]:not(#introQ)').filter(d=>d.open).map(d=>d.id) };
+}
+function devolvePosicao(v){
+ v.gavetas.forEach(id=>{ const d=document.getElementById(id); if(d) d.open=true; });
+ v.rolagem.forEach(([n,y])=>{ const e=app.querySelector('[data-rola="'+n+'"]'); if(e) e.scrollTop=y; });
+ const g=v.foco; if(!g) return;
+ const el=g.id?document.getElementById(g.id):g.val!==undefined?[...app.querySelectorAll('.opt')].find(o=>o.dataset.val===g.val&&o.dataset.field===g.campo):null;
+ if(!el||!el.focus) return;
+ el.focus({preventScroll:true}); try{ if(typeof g.a==='number') el.setSelectionRange(g.a,g.b); }catch(e){}
+}
+/* Aviso que apareceu fora da vista (ex.: "Confirme, por favor") sobe para cima da barra de baixo. */
+function mostraAviso(){ const a=app.querySelector&&app.querySelector('.mostrar'); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest',behavior:semMovimento()?'auto':'smooth'}); }
+/* Orientações compridas: o botão de baixo primeiro desce o texto e só no fim vira "Entendi, começar". */
+function ajustaLeitura(){
+ const b=document.getElementById('startQBtn'), d=document.documentElement; if(!b||!d||state.view!=='instructions') return;
+ if(window.innerHeight+window.scrollY>=d.scrollHeight-48) leuTudo=true;
+ const t=leuTudo?'Entendi, começar':'Continuar lendo'; if(b.textContent!==t) b.textContent=t;
+}
+/* A cor da resposta escolhida se espalha a partir do dedo, como uma gota. */
+function mostraGota(){
+ const t=toque; toque=null; if(!t||Date.now()-t.t>900) return;
+ const o=[...app.querySelectorAll('.opt.selected')].find(x=>x.dataset.val===t.v&&x.dataset.field===t.f); if(!o) return;
+ o.style.setProperty('--x',t.x+'px'); o.style.setProperty('--y',t.y+'px'); o.classList.add('gota');
+}
+function mudaLetra(grande){
+ document.documentElement?.classList?.toggle('letra-g',grande);
+ try{ localStorage.setItem('letra-grande',grande?'1':'0'); }catch(e){}
+ const b=app.querySelector&&app.querySelector('[data-letra]'); if(b) b.outerHTML=botaoLetra();
+}
+try{ if(localStorage.getItem('letra-grande')==='1') document.documentElement.classList.add('letra-g'); }catch(e){}
+app.addEventListener?.('pointerdown',e=>{ const o=e.target.closest?.('.opt'); if(!o){ toque=null; return; } const r=o.getBoundingClientRect(); toque={v:o.dataset.val,f:o.dataset.field,x:Math.round(e.clientX-r.left),y:Math.round(e.clientY-r.top),t:Date.now()}; });
+app.addEventListener?.('click',e=>{
+ if(e.target.closest?.('[data-letra]')) return mudaLetra(!letraGrande());
+ const s=e.target.closest?.('#introQ > summary'); if(s) state.introVer={k:state.qKey,aberta:!s.parentNode.open};
+});
+app.addEventListener?.('click',e=>{ if(leuTudo||!e.target.closest?.('#startQBtn')) return; e.stopPropagation(); window.scrollBy({top:Math.round(window.innerHeight*.55),behavior:semMovimento()?'auto':'smooth'}); },true);
+window.addEventListener?.('scroll',ajustaLeitura,{passive:true}); window.addEventListener?.('resize',ajustaLeitura);
 
 /* ---------- Views ---------- */
 /* ===== Progresso e incentivo para o paciente terminar ===== */
@@ -1868,7 +1952,7 @@ function encouragement(p){
 }
 function progressBarHtml(p){
  const pct=p.total?Math.round(p.done/p.total*100):0;
- return `<div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-bottom:6px;"><span>${p.done} de ${p.total} concluído${p.total>1?'s':''}</span><span>${pct}%</span></div><div style="background:var(--line);border-radius:20px;height:12px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--r1-txt);border-radius:20px;"></div></div>`;
+ return `<div class="tubo-topo"><span>${p.done} de ${p.total} concluído${p.total>1?'s':''}</span><span>${pct}%</span></div>${tubo(pct,'geral')}`;
 }
 function nextStep(){ const p=progressInfo(); if(p.pendingKeys.length) return {type:'q',key:p.pendingKeys[0]}; if(p.hasCustom&&customPending()) return {type:'custom'}; return null; }
 function startStep(step){
@@ -1890,237 +1974,222 @@ if(new URLSearchParams(window.location.search).get('devtest')==='1')window.CLINI
 const views = {
 
 landing(){
- return `
- <div class="topbar">
-   <div class="brand">Gabriel dos Santos<small>Avaliação Funcional</small></div>
-   <button class="mode-toggle" id="toAdmin">Área do profissional</button>
- </div>
+ return topo('Gabriel dos Santos','Avaliação Funcional')+`
  <main>
-   <h1>Antes de começar</h1>
-   <p class="sub">Você vai responder alguns questionários curtos sobre como seu problema de saúde afeta seu dia a dia. Não existe resposta certa ou errada — responda com o que reflete melhor sua situação atual.</p>
-   <div class="card">
-     <label class="field">Seu nome completo</label>
-     <input type="text" id="pname" placeholder="Nome completo">
-     <label class="field">Telefone (opcional)</label>
-     <input type="tel" id="pphone" placeholder="(00) 00000-0000">
-     <button class="btn btn-primary" id="startBtn">Começar</button>
-   </div>
- </main>`;
+  <h1>Antes de começar</h1>
+  <p class="sub">Você vai responder alguns questionários curtos sobre como seu problema de saúde afeta seu dia a dia. Não existe resposta certa ou errada — responda com o que reflete melhor sua situação atual.</p>
+  <div class="card vidro">
+   <label class="field" for="pname">Seu nome completo</label>
+   <input type="text" id="pname" placeholder="Nome completo" autocomplete="name">
+   <p class="falta">Escreva seu nome para começar.</p>
+   <label class="field" for="pphone">Telefone (opcional)</label>
+   <input type="tel" id="pphone" placeholder="(00) 00000-0000" autocomplete="tel">
+  </div>
+  <button type="button" class="link-pro" id="toAdmin">Área do profissional</button>
+ </main>`+barra('<button type="button" class="btn btn-primary" id="startBtn">Começar</button>');
 },
 
 list(){
- const keys = activeKeys(state.assignedKeys);
- const rows = keys.map(k=>{
-   const done = !!state.responsesLocal[k];
-   const qd = QUESTIONNAIRES[k];
-   return `<div class="qcard" data-q="${k}">
-     <div>
-       <div class="qcard-title">${escapeHtml(aboutOf(k))}</div>
-       <div class="qcard-sub">${qd.title}</div>
-     </div>
-     <span class="badge ${done?'badge-done':'badge-pending'}">${done?statusLabel(effectiveStatus(k,state.responsesLocal[k])):'pendente'}</span>
-   </div>`;
+ const p=progressInfo(), nx=nextStep(), c=state.responsesLocal&&state.responsesLocal[CUSTOM_KEY];
+ const linha=(atributo,titulo,apoio,feito,rotulo)=>`<button type="button" class="qcard${feito?' feito':''}" ${atributo}>
+    <span class="bola" aria-hidden="true">${ico(feito?'certo':'seta')}</span>
+    <span class="qcard-txt"><span class="qcard-title">${titulo}</span><span class="qcard-sub">${apoio}</span></span>
+    <span class="badge ${feito?'badge-done':'badge-pending'}">${rotulo}</span>
+   </button>`;
+ const rows=activeKeys(state.assignedKeys).map(k=>{
+  const done=!!state.responsesLocal[k];
+  return linha(`data-q="${k}"`,escapeHtml(aboutOf(k)),QUESTIONNAIRES[k].title,done,done?statusLabel(effectiveStatus(k,state.responsesLocal[k])):'pendente');
  }).join('');
- return `
- <div class="topbar"><div class="brand">Olá, ${state.patientName.split(' ')[0]}<small>Sua avaliação</small></div></div>
+ return topo('Olá, '+escapeHtml(state.patientName.split(' ')[0]),'Sua avaliação')+`
  <main>
-   ${(()=>{const p=progressInfo(); const nx=nextStep(); return `<div class="card">
-     ${progressBarHtml(p)}
-     <p style="font-size:16px;font-weight:700;margin:14px 0 6px;">${encouragement(p)}</p>
-     ${p.remaining>0?`<p class="sub" style="margin:0 0 14px;">Faltam <strong>${p.remaining}</strong> de ${p.total}. Tempo estimado: cerca de <strong>${p.minutes} minuto${p.minutes>1?'s':''}</strong>. Cada questionário fica salvo assim que você termina ele, então, se precisar parar, termine o que estiver respondendo antes de sair.</p>
-     <button class="btn btn-primary" id="contBtn">▶ ${p.done?'Continuar':'Começar'}: ${escapeHtml(stepLabel(nx))}</button>`:`<p class="sub" style="margin:0;">Suas respostas já foram enviadas ao seu fisioterapeuta.</p>`}
-   </div>`;})()}
-   <p class="sub">Você também pode escolher a ordem tocando em qualquer item abaixo.</p>
-   ${(state.assignedKeys||[]).some(k=>!canAdministerInstrument(k))?`<p class="sub">Há instrumentos bloqueados nesta atribuição. ${BLOCKED_MESSAGE} Entre em contato com o profissional responsável.</p>`:''}
-   ${rows}
-   ${(state.responsesLocal&&state.responsesLocal[CUSTOM_KEY]&&(state.responsesLocal[CUSTOM_KEY].questions||[]).length)?`<div class="qcard" id="customCard"><div><div class="qcard-title">Perguntas do seu fisioterapeuta</div><div class="qcard-sub">Responda escrevendo ou falando</div></div><span class="badge ${customPending()?'badge-pending':'badge-done'}">${customPending()?'pendente':'respondido'}</span></div>`:''}
-   <button class="btn btn-ghost" id="finishBtn" style="width:100%;margin-top:10px;">${progressInfo().remaining>0?'Parar por agora':'Concluir'}</button>
- </main>`;
+  <section class="card vidro">
+   ${progressBarHtml(p)}
+   <p class="destaque">${encouragement(p)}</p>
+   ${p.remaining>0?`<p class="sub">Faltam <strong>${p.remaining}</strong> de ${p.total}. Tempo estimado: cerca de <strong>${p.minutes} minuto${p.minutes>1?'s':''}</strong>. Cada questionário fica salvo assim que você termina ele, então, se precisar parar, termine o que estiver respondendo antes de sair.</p>
+   <p class="aseguir">A seguir: <strong>${escapeHtml(stepLabel(nx))}</strong></p>`:`<p class="sub">Suas respostas já foram enviadas ao seu fisioterapeuta.</p>`}
+  </section>
+  <p class="sub entre">Você também pode escolher a ordem tocando em qualquer item abaixo.</p>
+  ${(state.assignedKeys||[]).some(k=>!canAdministerInstrument(k))?`<p class="sub">Há instrumentos bloqueados nesta atribuição. ${BLOCKED_MESSAGE} Entre em contato com o profissional responsável.</p>`:''}
+  ${rows}
+  ${(c&&(c.questions||[]).length)?linha('id="customCard"','Perguntas do seu fisioterapeuta','Responda escrevendo ou falando',!customPending(),customPending()?'pendente':'respondido'):''}
+  ${p.remaining>0?'<button type="button" class="btn btn-ghost largo" id="finishBtn">Parar por agora</button>':''}
+ </main>`+barra(p.remaining>0
+  ?`<button type="button" class="btn btn-primary" id="contBtn" aria-label="${p.done?'Continuar':'Começar'}: ${escapeHtml(stepLabel(nx))}">${p.done?'Continuar':'Começar'}${ico('seta')}</button>`
+  :'<button type="button" class="btn btn-primary" id="finishBtn">Concluir</button>');
 },
 
 instructions(){
- const q = QUESTIONNAIRES[state.qKey];
- const pi = progressInfo();
- return `<div class="topbar"><div class="brand">${q.title}<small>Questionário ${pi.done+1} de ${pi.total}</small></div></div>
+ const q=QUESTIONNAIRES[state.qKey], pi=progressInfo(), n=qItemCount(state.qKey);
+ return topo(`Questionário ${ordemAtual(pi)} de ${pi.total}`,nomeCurto(q))+`
  <main>
-   <div class="card">${progressBarHtml(pi)}<p style="font-size:17px;font-weight:700;margin:14px 0 4px;">Agora, ${escapeHtml(aboutPhrase(state.qKey))}.</p><p class="sub" style="margin:0;">São ${qItemCount(state.qKey)} pergunta${qItemCount(state.qKey)>1?'s':''} neste questionário.${pi.remaining<=1?' É o último! 💪':''}</p></div>
-   <div style="background:var(--r2-bg);border:1.5px solid var(--r2-txt);border-radius:12px;padding:16px 18px;margin-bottom:16px;">
-     <div style="font-weight:700;font-size:16px;margin-bottom:8px;">⚠️ Responda com sinceridade</div>
-     <p style="margin:0 0 8px;font-size:15px;line-height:1.5;">Marque exatamente como você está <strong>hoje</strong>. <strong>Não aumente e não diminua nada.</strong></p>
-     <p style="margin:0 0 8px;font-size:15px;line-height:1.5;">Suas respostas são comparadas com o exame, com os seus documentos médicos e com as suas outras respostas. Respostas exageradas ou que não correspondem à realidade <strong>enfraquecem o seu laudo</strong>, em vez de ajudar.</p>
-     <p style="margin:0;font-size:15px;line-height:1.5;">Se não entender alguma pergunta, pergunte ao seu fisioterapeuta antes de responder.</p>
-   </div>
-   <div class="card">
-     <p class="sub" style="margin-bottom:14px;">${escapeHtml(q.intro||'Observe o período indicado em cada pergunta.')}</p>
-     <p class="sub" style="margin-bottom:14px;">Não existe resposta certa ou errada. Responda com sinceridade, mesmo que a resposta pareça leve ou grave. Observe a janela de tempo de cada instrumento.</p>
-     <p class="sub" style="margin-bottom:0;">Se tiver dúvida sobre o que uma pergunta quer dizer, pergunte antes de responder.</p>
-     ${state.qKey==='psfs' ? `<div style="margin-top:16px;padding-top:16px;border-top:1px dashed var(--line);"><p class="sub" style="margin-bottom:0;">Pense em atividades do seu dia a dia que ficaram difíceis por causa do seu problema de saúde. Pode ser qualquer coisa: uma tarefa em casa, no trabalho, um hobby, um movimento específico. Escolha as que realmente afetam sua rotina.</p></div>`+`<div style="background:#EEF1F7;border:2px solid var(--navy);border-radius:12px;padding:16px 18px;margin-top:16px;">
-     <div style="font-weight:700;font-size:16px;margin-bottom:8px;">📌 Como responder: em cada tela, escreva o NOME de UMA atividade (ex.: Varrer a casa) e dê uma nota. Não precisa explicar o motivo. São 3 telas.</div><div style="font-weight:700;font-size:16px;margin:10px 0 8px;">Atenção: neste questionário a nota funciona ao contrário dos outros</div>
-     <p style="margin:0 0 6px;font-size:15px;line-height:1.5;"><strong>Quanto MAIOR a nota, MELHOR você consegue fazer a atividade.</strong></p>
-     <p style="margin:0 0 4px;font-size:15px;">🔴 <strong>0</strong> = NÃO CONSIGO fazer de jeito nenhum</p>
-     <p style="margin:0 0 4px;font-size:15px;">🟡 <strong>5</strong> = consigo fazer pela metade, com bastante dificuldade</p>
-     <p style="margin:0;font-size:15px;">🟢 <strong>10</strong> = CONSIGO fazer normalmente, como antes do problema</p>
-   </div>` : ''}
-   </div>
-   <button class="btn btn-primary" id="startQBtn" style="width:100%;">Entendi, começar</button>
- </main>`;
+  <section class="card vidro">
+   ${progressBarHtml(pi)}
+   <h1 class="destaque grande">Agora, ${escapeHtml(aboutPhrase(state.qKey))}.</h1>
+   <p class="sub">São ${n} pergunta${n>1?'s':''} neste questionário.${pi.remaining<=1?' É o último! 💪':''}</p>
+   <p class="qnome">${q.title}</p>
+  </section>
+  <section class="aviso ambar">
+   <h2>${ico('alerta')}Responda com sinceridade</h2>
+   <p>Marque exatamente como você está <strong>hoje</strong>. <strong>Não aumente e não diminua nada.</strong></p>
+   <p>Suas respostas são comparadas com o exame, com os seus documentos médicos e com as suas outras respostas. Respostas exageradas ou que não correspondem à realidade <strong>enfraquecem o seu laudo</strong>, em vez de ajudar.</p>
+   <p>Se não entender alguma pergunta, pergunte ao seu fisioterapeuta antes de responder.</p>
+  </section>
+  <section class="card">
+   <p class="orienta">${escapeHtml(q.intro||'Observe o período indicado em cada pergunta.')}</p>
+   <p class="sub">Não existe resposta certa ou errada. Responda com sinceridade, mesmo que a resposta pareça leve ou grave. Observe a janela de tempo de cada instrumento.</p>
+   <p class="sub">Se tiver dúvida sobre o que uma pergunta quer dizer, pergunte antes de responder.</p>
+   ${state.qKey==='psfs'?'<p class="sub">Pense em atividades do seu dia a dia que ficaram difíceis por causa do seu problema de saúde. Pode ser qualquer coisa: uma tarefa em casa, no trabalho, um hobby, um movimento específico. Escolha as que realmente afetam sua rotina.</p>':''}
+  </section>
+  ${state.qKey==='psfs'?`<section class="aviso azul">
+   <h2>${ico('lapis')}Como responder: em cada tela, escreva o NOME de UMA atividade (ex.: Varrer a casa) e dê uma nota. Não precisa explicar o motivo. São 3 telas.</h2>
+   <h2>Atenção: neste questionário a nota funciona ao contrário dos outros</h2>
+   <p><strong>Quanto MAIOR a nota, MELHOR você consegue fazer a atividade.</strong></p>
+   <p>🔴 <strong>0</strong> = NÃO CONSIGO fazer de jeito nenhum</p>
+   <p>🟡 <strong>5</strong> = consigo fazer pela metade, com bastante dificuldade</p>
+   <p>🟢 <strong>10</strong> = CONSIGO fazer normalmente, como antes do problema</p>
+  </section>`:''}
+ </main>`+barra('<button type="button" class="btn btn-primary" id="startQBtn">Entendi, começar</button>');
 },
 
 wizard(){
- const q = QUESTIONNAIRES[state.qKey];
- let total, current;
- if(q.type==='sections'){ total=q.data.length; current=q.data[state.qIndex]; }
- else { total=q.items.length; current=q.items[state.qIndex]; }
- const pct = Math.round(((state.qIndex)/total)*100);
- const arc = arcSvg(pct);
- let body='';
- const itemHelp = (ITEM_HELP[state.qKey] && ITEM_HELP[state.qKey][state.qIndex]) || null;
- const helpHtml = itemHelp ? `<p class="sub" style="margin-top:-6px;margin-bottom:16px;">💡 ${itemHelp}</p>` : '';
- const naBtnHtml = q.answerPolicy.allowNA ? `<button class="btn btn-ghost" id="naBtn" style="width:100%;margin-top:14px;font-size:13.5px;">${state.qAnswers[state.qIndex]==='NA'?'✓ Marcado como \"não se aplica\" — toque numa opção acima para responder mesmo assim':'Deixar este item sem resposta'}</button>` : '';
- if(q.special?.[state.qIndex]==='diseases'){
-  const v=state.qAnswers[state.qIndex]||{entries:Array(51).fill(null),details:{}};
-  body='<div class="qtext">'+escapeHtml(current[0])+'</div><p class="sub">Selecione uma resposta para cada condição. Não deixe condições não existentes sem resposta.</p>'+WAI_DISEASES.map((label,i)=>'<div style="margin:14px 0"><label for="disease-'+i+'">'+(i+1)+'. '+escapeHtml(label)+'</label><select class="disease-select" id="disease-'+i+'" data-index="'+i+'" style="display:block;width:100%;padding:12px"><option value="">Selecione</option>'+['Não possuo','Minha opinião','Diagnóstico médico','Minha opinião e diagnóstico médico'].map((t,n)=>'<option value="'+n+'" '+(v.entries[i]===n?'selected':'')+'>'+t+'</option>').join('')+'</select>'+(WAI_DETAILS.includes(i)&&v.entries[i]>0?'<label>Especifique <input class="disease-detail" data-index="'+i+'" maxlength="1000" value="'+escapeHtml(v.details[i]||'')+'"></label>':'')+'</div>').join('');
- } else if(q.special?.[state.qIndex]==='multi'){
-  const v=state.qAnswers[state.qIndex]||[];
-  body='<div class="qtext">'+escapeHtml(current[0])+'</div>'+current[1].map((o,i)=>'<button class="multi-opt opt '+(v.includes(i)?'selected':'')+'" data-val="'+i+'" aria-pressed="'+v.includes(i)+'">'+escapeHtml(o)+'</button>').join('');
- }
- else if(q.type==='sections'){
-  const [domain, opts] = current;
-  body = `<div class="qtext">${domain}</div>` + helpHtml + opts.map((o,i)=>`<button class="opt ${state.qAnswers[state.qIndex]===i?'selected':''}" data-val="${i}">${o}</button>`).join('') + naBtnHtml;
+ const q=QUESTIONNAIRES[state.qKey], i=state.qIndex, secoes=q.type==='sections', pi=progressInfo();
+ const total=secoes?q.data.length:q.items.length, current=secoes?q.data[i]:q.items[i], val=state.qAnswers[i];
+ const pct=Math.round(i/total*100);
+ const itemHelp=(ITEM_HELP[state.qKey]&&ITEM_HELP[state.qKey][i])||null;
+ const helpHtml=itemHelp?`<p class="ajuda">${ico('dica')}<span>${itemHelp}</span></p>`:'';
+ const naBtnHtml=q.answerPolicy.allowNA?`<button type="button" class="btn btn-ghost largo" id="naBtn" aria-pressed="${val==='NA'}">${val==='NA'?'✓ Marcado como "não se aplica" — toque numa opção acima para responder mesmo assim':'Deixar este item sem resposta'}</button>`:'';
+ const pergunta=t=>`<h1 class="qtext${t.length>120?' comprida':''}">${t}</h1>`;
+ const opcao=(v,t,sel,classe='',extra='')=>`<button type="button" class="opt${classe}${sel?' selected':''}" data-val="${v}" aria-pressed="${sel}"${extra}><span class="bola" aria-hidden="true">${ico('certo')}</span><span class="opt-txt">${t}</span></button>`;
+ const numero=(n,sel,classe='',legenda='',rotulo='')=>`<button type="button" class="opt num${classe}${sel?' selected':''}" data-val="${n}" aria-pressed="${sel}"${rotulo?` aria-label="${escapeHtml(rotulo)}"`:''}>${n}${legenda}</button>`;
+ const pontas=(a,b)=>`<div class="pontas"><p><b>0</b> = ${a}</p><p><b>10</b> = ${b}</p></div>`;
+ const alternativas=opts=>{
+  if(!escala0a10(opts)) return `<div class="opcoes">${opts.map((o,n)=>opcao(n,o,val===n)).join('')}</div>`;
+  const ponta=o=>o.replace(/^\d+(\s*—\s*)?/,'');
+  return (ponta(opts[0])?pontas(ponta(opts[0]),ponta(opts[10])):'')+`<div class="numeros">${opts.map((o,n)=>numero(n,val===n,'','',o)).join('')}</div>`;
+ };
+ let body='', dica='', erro='';
+ if(q.special?.[i]==='diseases'){
+  const v=val||{entries:Array(51).fill(null),details:{}};
+  const niveis=['Não possuo','Minha opinião','Diagnóstico médico','Minha opinião e diagnóstico médico'];
+  dica=`Respondidas: ${v.entries.filter(n=>n!==null).length} de ${WAI_DISEASES.length}`;
+  body=pergunta(escapeHtml(current[0]))+'<p class="sub">Selecione uma resposta para cada condição. Não deixe condições não existentes sem resposta.</p>'
+   +WAI_DISEASES.map((label,n)=>`<div class="condicao${v.entries[n]===null?'':' ok'}">
+     <label for="disease-${n}">${n+1}. ${escapeHtml(label)}</label>
+     <select class="disease-select" id="disease-${n}" data-index="${n}"><option value="">Selecione</option>${niveis.map((t,j)=>`<option value="${j}" ${v.entries[n]===j?'selected':''}>${t}</option>`).join('')}</select>
+     ${WAI_DETAILS.includes(n)&&v.entries[n]>0?`<label>Especifique <input type="text" class="disease-detail" id="detalhe-${n}" data-index="${n}" maxlength="1000" value="${escapeHtml(v.details[n]||'')}"></label>`:''}
+    </div>`).join('');
+ } else if(q.special?.[i]==='multi'){
+  const v=val||[];
+  body=pergunta(escapeHtml(current[0]))+`<div class="opcoes">${current[1].map((o,n)=>opcao(n,escapeHtml(o),v.includes(n),' multi-opt')).join('')}</div>`;
+ } else if(secoes){
+  body=pergunta(current[0])+helpHtml+alternativas(current[1])+naBtnHtml;
  } else if(q.type==='likert'){
-  const opts = q.optsPerItem ? q.optsPerItem[state.qIndex] : q.opts;
-  body = `<div class="qtext">${current}</div>` + helpHtml + opts.map((o,i)=>`<button class="opt ${state.qAnswers[state.qIndex]===i?'selected':''}" data-val="${i}">${o}</button>`).join('') + naBtnHtml;
+  body=pergunta(current)+helpHtml+alternativas(q.optsPerItem?q.optsPerItem[i]:q.opts)+naBtnHtml;
  } else if(q.type==='yesno'){
-  body = `<div class="qtext">${current}</div>` + helpHtml + `
-   <button class="opt ${state.qAnswers[state.qIndex]===1?'selected':''}" data-val="1">Sim</button>
-   <button class="opt ${state.qAnswers[state.qIndex]===0?'selected':''}" data-val="0">Não</button>` + naBtnHtml;
+  body=pergunta(current)+helpHtml+`<div class="opcoes">${opcao(1,'Sim',val===1)}${opcao(0,'Não',val===0)}</div>`+naBtnHtml;
  } else if(q.type==='sliders'){
-  const val = state.qAnswers[state.qIndex];
-  body = `<div class="qtext">${current}</div>` + helpHtml + `
-   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px;">
-    ${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="opt" data-val="${n}" style="text-align:center;padding:16px 0;margin-bottom:0;font-weight:700;font-size:18px;${val===n?'border-color:var(--navy);background:#EEF1F7;':''}">${n}</button>`).join('')}
-   </div>
-   <p class="sub" style="margin-bottom:0;">0 = sem dor nenhuma · 10 = a pior dor que você pode imaginar</p>`;
+  body=pergunta(current)+helpHtml+pontas('sem dor nenhuma','a pior dor que você pode imaginar')+`<div class="numeros">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>numero(n,val===n)).join('')}</div>`;
  } else if(q.type==='psfs'){
-  const existing = state.qAnswers[state.qIndex] || {activity:'', score:null};
-  const skipped = existing.skipped;
-  body = `<div class="qtext">${current}</div>
-   ${skipped ? `<p class="sub">Você optou por não citar essa atividade. Pode seguir para a próxima tela.</p>` : `
-   <div style="background:#EEF1F7;border:2px solid var(--navy);border-radius:12px;padding:14px 16px;margin-bottom:16px;">
-    <div style="font-weight:700;font-size:16px;margin-bottom:6px;">📝 Escreva só o NOME de UMA atividade</div>
-    <p style="margin:0 0 6px;font-size:15px;line-height:1.5;">Uma atividade do seu dia a dia que ficou difícil por causa do seu problema. <strong>Não precisa explicar o motivo.</strong></p>
-    <p style="margin:0 0 6px;font-size:15px;line-height:1.5;">Exemplos: <strong>Varrer a casa</strong> · <strong>Lavar o banheiro</strong> · <strong>Subir escada</strong> · <strong>Carregar sacola</strong></p>
-    <p style="margin:0;font-size:14px;color:var(--muted);">Se você tem mais de uma, coloque uma em cada tela. São 3 telas.</p>
-   </div>
-   ${(()=>{const prev=state.qAnswers.slice(0,state.qIndex).filter(a=>a&&a.activity&&!a.skipped).map(a=>a.activity); return prev.length?`<p style="font-size:14px;margin:0 0 12px;">Você já colocou: ${prev.map(x=>'<strong>'+escapeHtml(x)+'</strong>').join(' · ')}. Agora escreva <strong>outra</strong>.</p>`:'';})()}
-   <div style="font-weight:700;font-size:17px;margin:0 0 6px;">1º · Escreva a atividade aqui:</div>
-   <input type="text" id="psfsActivity" maxlength="60" placeholder="Ex.: Varrer a casa" value="${escapeHtml(existing.activity||'')}" style="font-size:18px;border:2.5px solid var(--navy);margin-bottom:6px;">
-   <div id="psfsLongHint" style="display:${/porque|pois|por causa|tenho que|não consigo/i.test(existing.activity||'')||(existing.activity||'').length>40?'block':'none'};background:var(--r2-bg);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:8px;">Basta o <strong>nome</strong> da atividade, sem explicar. Ex.: <strong>Lavar o banheiro</strong>. A dificuldade você mostra na nota abaixo.</div>
-   <div style="font-weight:700;font-size:17px;margin:16px 0 6px;">2º · Hoje, quanto você CONSEGUE fazer essa atividade?</div>
-   <div style="background:#FFE9A8;border:3px solid #C00000;border-radius:12px;padding:14px 16px;margin:4px 0 14px;text-align:center;">
-    <div style="font-weight:800;font-size:18px;color:#C00000;letter-spacing:.3px;">⚠️ ESTE É DIFERENTE DOS OUTROS!</div>
-    <div style="font-weight:800;font-size:17px;margin:6px 0;">QUANTO MAIOR A NOTA, MENOR A DIFICULDADE.</div>
-    <div style="font-size:15px;line-height:1.5;">🔴 <strong>0</strong> = NÃO CONSIGO fazer de jeito nenhum<br>🟢 <strong>10</strong> = CONSIGO fazer normalmente, como antes</div>
-   </div>
-   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px;">
-    ${[0,1,2,3,4,5,6,7,8,9,10].map(n=>{const bg=n<=3?'#F9D7D3':n<=6?'#FFF0BD':'#DEEDDA';const sel=existing.score===n;return `<button class="opt psfs-num" data-val="${n}" style="text-align:center;padding:12px 0 10px;margin-bottom:0;font-weight:700;font-size:17px;background:${bg};${sel?'border:3px solid var(--navy);':''}">${n}${n===0?'<div style="font-size:10.5px;font-weight:600;line-height:1.2;margin-top:2px;">não<br>consigo</div>':n===10?'<div style="font-size:10.5px;font-weight:600;line-height:1.2;margin-top:2px;">consigo<br>normal</div>':''}</button>`;}).join('')}
-   </div>
-   ${(()=>{const sc=existing.score; if(!(Number.isInteger(sc)&&sc>=7&&((state.psfsConfirm||{})[state.qIndex]!==sc))) return ''; const at=(existing.activity||'').trim(); return `<div style="background:#FFE9A8;border:3px solid #C00000;border-radius:12px;padding:16px;margin:4px 0 12px;">
-     <div style="font-weight:800;font-size:17px;margin-bottom:8px;">🤔 Confirme, por favor</div>
-     <p style="margin:0 0 12px;font-size:16px;line-height:1.5;">Você marcou <strong>${sc}</strong>. Neste questionário isso quer dizer que você ${sc===10?'consegue fazer':'consegue fazer quase normalmente'} ${at?'<strong>'+escapeHtml(at)+'</strong>':'essa atividade'}, ${sc===10?'<strong>sem nenhuma dificuldade</strong>, como antes do problema':'com <strong>pouca dificuldade</strong>'}.</p>
-     <p style="margin:0 0 12px;font-size:16px;font-weight:700;">Você tem certeza?</p>
-     <button class="btn btn-primary" id="psfsYes" style="margin-bottom:10px;">Sim, tenho certeza: tenho pouca ou nenhuma dificuldade</button>
-     <button class="btn btn-ghost" id="psfsNo" style="width:100%;background:#fff;border:2px solid #C00000;color:#C00000;font-weight:700;">Não, me confundi: tenho MUITA dificuldade</button>
-    </div>`;})()}
-   ${state.psfsLowHint===state.qIndex&&!Number.isInteger(existing.score)?`<div style="background:#F9D7D3;border:2px solid #C00000;border-radius:10px;padding:12px 14px;font-size:16px;font-weight:700;margin-bottom:10px;">👇 Sem problema! Então toque em um número BAIXO (os vermelhos, perto do 0).</div>`:''}
-   ${Number.isInteger(existing.score)&&!(existing.score>=7&&((state.psfsConfirm||{})[state.qIndex]!==existing.score))?`<div style="background:#EEF1F7;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.5;">Você marcou <strong>${existing.score}</strong>: quer dizer que ${existing.score===0?'você <strong>não consegue</strong> fazer essa atividade de jeito nenhum':existing.score<=3?'você consegue fazer essa atividade <strong>muito pouco</strong>':existing.score<=6?'você consegue fazer essa atividade <strong>pela metade</strong>, com bastante dificuldade':existing.score<=9?'você consegue fazer essa atividade <strong>quase normalmente</strong>, com pouca dificuldade':'você consegue fazer essa atividade <strong>normalmente</strong>, como antes do problema'}. Se não for isso, toque em outro número.</div>`:''}
-   ${Number.isInteger(existing.score)&&!(existing.activity||'').trim()?`<div style="background:var(--r4-bg);border:2px solid var(--r4-txt);border-radius:10px;padding:12px 14px;font-size:15.5px;font-weight:600;margin-top:10px;">☝️ Falta escrever o nome da atividade no campo lá de cima (passo 1º).</div>`:''}
-   <div id="psfsErr" style="display:none;background:var(--r4-bg);border:2px solid var(--r4-txt);border-radius:10px;padding:12px 14px;font-size:15.5px;font-weight:600;margin-top:10px;"></div>
-   `}
-   ${false ? `<button class="btn btn-ghost" id="psfsSkipBtn" style="width:100%;margin-top:14px;">${skipped?'Na verdade, quero citar uma atividade':'Não tenho mais nenhuma atividade para citar'}</button>` : ''}`;
+  const ex=val||{activity:'',score:null}, sc=ex.score, temNota=Number.isInteger(sc), at=(ex.activity||'').trim();
+  const confirmar=temNota&&sc>=7&&((state.psfsConfirm||{})[i]!==sc);
+  const antes=state.qAnswers.slice(0,i).filter(a=>a&&a.activity&&!a.skipped).map(a=>a.activity);
+  const comprida=/porque|pois|por causa|tenho que|não consigo/i.test(ex.activity||'')||(ex.activity||'').length>40;
+  erro='<div id="psfsErr" class="erro" role="alert" style="display:none"></div>';
+  body=pergunta(current)+(ex.skipped?'<p class="sub">Você optou por não citar essa atividade. Pode seguir para a próxima tela.</p>':`
+  <section class="aviso azul">
+   <h2>${ico('lapis')}Escreva só o NOME de UMA atividade</h2>
+   <p>Uma atividade do seu dia a dia que ficou difícil por causa do seu problema. <strong>Não precisa explicar o motivo.</strong></p>
+   <p>Exemplos: <strong>Varrer a casa</strong> · <strong>Lavar o banheiro</strong> · <strong>Subir escada</strong> · <strong>Carregar sacola</strong></p>
+   <p>Se você tem mais de uma, coloque uma em cada tela. São 3 telas.</p>
+  </section>
+  ${antes.length?`<p class="sub">Você já colocou: ${antes.map(x=>'<strong>'+escapeHtml(x)+'</strong>').join(' · ')}. Agora escreva <strong>outra</strong>.</p>`:''}
+  <label class="passo" for="psfsActivity">1º · Escreva a atividade aqui:</label>
+  <input type="text" id="psfsActivity" class="forte" maxlength="60" placeholder="Ex.: Varrer a casa" value="${escapeHtml(ex.activity||'')}">
+  <div id="psfsLongHint" class="aviso ambar curto" style="display:${comprida?'block':'none'}">Basta o <strong>nome</strong> da atividade, sem explicar. Ex.: <strong>Lavar o banheiro</strong>. A dificuldade você mostra na nota abaixo.</div>
+  <h2 class="passo">2º · Hoje, quanto você CONSEGUE fazer essa atividade?</h2>
+  <section class="aviso contrario">
+   <h2>${ico('alerta')}ESTE É DIFERENTE DOS OUTROS!</h2>
+   <p><strong>QUANTO MAIOR A NOTA, MENOR A DIFICULDADE.</strong></p>
+   <p>🔴 <strong>0</strong> = NÃO CONSIGO fazer de jeito nenhum</p>
+   <p>🟢 <strong>10</strong> = CONSIGO fazer normalmente, como antes</p>
+  </section>
+  ${state.psfsLowHint===i&&!temNota?'<div class="aviso vermelho curto mostrar"><strong>👇 Sem problema! Então toque em um número BAIXO (os vermelhos, perto do 0).</strong></div>':''}
+  <div class="numeros psfs">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>numero(n,sc===n,' psfs-num '+(n<=3?'baixo':n<=6?'medio':'alto'),n===0?'<small>não<br>consigo</small>':n===10?'<small>consigo<br>normal</small>':'')).join('')}</div>
+  ${confirmar?`<section class="aviso contrario mostrar">
+   <h2>Confirme, por favor</h2>
+   <p>Você marcou <strong>${sc}</strong>. Neste questionário isso quer dizer que você ${sc===10?'consegue fazer':'consegue fazer quase normalmente'} ${at?'<strong>'+escapeHtml(at)+'</strong>':'essa atividade'}, ${sc===10?'<strong>sem nenhuma dificuldade</strong>, como antes do problema':'com <strong>pouca dificuldade</strong>'}.</p>
+   <p><strong>Você tem certeza?</strong></p>
+   <button type="button" class="btn btn-primary largo" id="psfsYes">Sim, tenho certeza: tenho pouca ou nenhuma dificuldade</button>
+   <button type="button" class="btn btn-ghost largo perigo" id="psfsNo">Não, me confundi: tenho MUITA dificuldade</button>
+  </section>`:''}
+  ${temNota&&!confirmar?`<div class="aviso azul curto">Você marcou <strong>${sc}</strong>: quer dizer que ${sc===0?'você <strong>não consegue</strong> fazer essa atividade de jeito nenhum':sc<=3?'você consegue fazer essa atividade <strong>muito pouco</strong>':sc<=6?'você consegue fazer essa atividade <strong>pela metade</strong>, com bastante dificuldade':sc<=9?'você consegue fazer essa atividade <strong>quase normalmente</strong>, com pouca dificuldade':'você consegue fazer essa atividade <strong>normalmente</strong>, como antes do problema'}. Se não for isso, toque em outro número.</div>`:''}
+  ${temNota&&!at?'<div class="aviso vermelho curto"><strong>☝️ Falta escrever o nome da atividade no campo lá de cima (passo 1º).</strong></div>':''}`);
  } else if(q.type==='nmq'){
-  const ex = state.qAnswers[state.qIndex] || {y12:null, impede:null, care:null, y7:null};
-  const yn = (field, label)=>`<div style="margin-bottom:16px;">
-    <div style="font-size:14px;color:var(--ink);margin-bottom:8px;">${label}</div>
-    <button class="opt nmq-opt" data-field="${field}" data-val="1" style="display:inline-block;width:auto;margin:0 8px 0 0;padding:11px 20px;${ex[field]===1?'border-color:var(--navy);background:#EEF1F7;font-weight:600;':''}">Sim</button>
-    <button class="opt nmq-opt" data-field="${field}" data-val="0" style="display:inline-block;width:auto;margin:0;padding:11px 20px;${ex[field]===0?'border-color:var(--navy);background:#EEF1F7;font-weight:600;':''}">Não</button>
-   </div>`;
-  const inner=Object.entries(NMQ_FIELDS).map(([f,t])=>yn(f,t)).join('');
-  body = `<div class="qtext">${current}</div>` + inner;
+  const ex=val||{y12:null,impede:null,care:null,y7:null};
+  body=pergunta(current)+Object.entries(NMQ_FIELDS).map(([campo,rotulo])=>`<div class="par" role="group" aria-label="${escapeHtml(rotulo)}">
+    <p>${rotulo}</p>
+    <div class="par-botoes">${[[1,'Sim'],[0,'Não']].map(([v,t])=>opcao(v,t,ex[campo]===v,' nmq-opt',` data-field="${campo}"`)).join('')}</div>
+   </div>`).join('');
  }
- const value=state.qAnswers[state.qIndex];
- const nextDisabled= q.type==='psfs' ? false : !(itemComplete(q,state.qIndex,value)||(value==='NA'&&q.answerPolicy.allowNA));
-
- return `
- <div class="topbar"><div class="brand">${q.title}<small>Questionário ${progressInfo().done+1} de ${progressInfo().total} · pergunta ${state.qIndex+1} de ${total}</small></div></div>
+ const nextDisabled=q.type==='psfs'?false:!(itemComplete(q,i,val)||(val==='NA'&&q.answerPolicy.allowNA));
+ const verIntro=!!(state.introVer&&state.introVer.k===state.qKey&&state.introVer.aberta), base=fraseBase(q);
+ return topo(`Pergunta ${i+1} de ${total}`,`Questionário ${ordemAtual(pi)} de ${pi.total}`,{pct})+`
  <main>
-  ${state.qIndex===0 && q.intro ? `<div class="card" style="background:var(--bg);border-style:dashed;font-size:14px;color:var(--muted);line-height:1.5;">${q.intro}</div>` : ''}
-  <div class="arcwrap">${arc}<div class="arc-label">${pct}% concluído</div></div>
-  ${body}
-  <div class="navrow">
-   <button class="btn btn-ghost" id="backBtn">${state.qIndex===0?'Cancelar':'Voltar'}</button>
-   <button class="btn btn-primary" id="nextBtn" ${nextDisabled?'disabled':''}>${state.qIndex===total-1?'Concluir':'Próxima'}</button>
-  </div>
- </main>`;
+  ${q.intro?`<details class="intro" id="introQ" ${verIntro?'open':''}><summary><span class="qnome">${nomeCurto(q)}</span><span class="intro-ver">${ico('info')}Como responder</span></summary><p>${q.intro}</p></details>`:''}
+  ${base?`<p class="base">${base}</p>`:''}${body}
+ </main>`+barra(`<button type="button" class="btn btn-ghost" id="backBtn">${i===0?'Cancelar':'Voltar'}</button><button type="button" class="btn btn-primary" id="nextBtn" ${nextDisabled?'disabled':''}>${i===total-1?'Concluir':'Próxima'}</button>`,{dica,erro});
 },
 
 justDone(){
- const keys = activeKeys(state.assignedKeys);
- const remaining = keys.filter(k=>!state.responsesLocal[k]);
- const next = remaining[0];
- return `<div class="topbar"><div class="brand">Gabriel dos Santos<small>Avaliação Funcional</small></div></div>
- <main><div class="center-msg">
-   <h1>Respondido com sucesso ✓</h1>
-   ${next ? `
-     ${(()=>{const p=progressInfo(); return `<div class="card" style="text-align:left;margin:14px 0;">${progressBarHtml(p)}<p style="font-size:17px;font-weight:700;margin:14px 0 6px;">${encouragement(p)}</p><p class="sub" style="margin:0;">A seguir: <strong>${escapeHtml(aboutPhrase(next))}</strong></p></div>`;})()}
-     <button class="btn btn-primary" id="nextQBtn">Continuar agora</button>
-     <button class="btn btn-ghost" id="seeListBtn" style="width:100%;margin-top:10px;">Ver lista completa</button>
-   ` : `
-     <p class="sub">${customPending()?'Você concluiu os questionários. Agora, algumas perguntas do seu fisioterapeuta.':'Você concluiu todos os questionários. Obrigado! Só um instante...'}</p>
-   `}
- </div></main>`;
+ const next=activeKeys(state.assignedKeys).filter(k=>!state.responsesLocal[k])[0], p=progressInfo();
+ return topo('Gabriel dos Santos','Avaliação Funcional')+`
+ <main class="center-msg">
+  <span class="selo" aria-hidden="true">${ico('certo')}</span>
+  <h1>Respondido com sucesso</h1>
+  ${next?`<section class="card vidro">${progressBarHtml(p)}<p class="destaque">${encouragement(p)}</p><p class="aseguir">A seguir: <strong>${escapeHtml(aboutPhrase(next))}</strong></p></section>
+  <button type="button" class="btn btn-ghost largo" id="seeListBtn">Ver lista completa</button>`
+  :`<p class="sub">${customPending()?'Você concluiu os questionários. Agora, algumas perguntas do seu fisioterapeuta.':'Você concluiu todos os questionários. Obrigado! Só um instante...'}</p>`}
+ </main>`+(next?barra('<button type="button" class="btn btn-primary conta" id="nextQBtn">Continuar agora</button>'):'');
 },
 
 ifbr(){
- const p=state.patients.find(x=>x.id===state.ifbrPatientId); if(!p){ return '<main><p class="sub">Paciente não encontrado.</p></main>'; }
+ const p=state.patients.find(x=>x.id===state.ifbrPatientId); if(!p){ return topo('IFBr-A','Preenchido pelo profissional')+'<main><p class="sub">Paciente não encontrado.</p></main>'; }
  const f=state.ifbrDraft;
- const opt=(v)=>['',25,50,75,100].map(n=>`<option value="${n}" ${v===n||(n===''&&v==null)?'selected':''}>${n===''?'—':n}</option>`).join('');
+ const opt=v=>['',25,50,75,100].map(n=>`<option value="${n}" ${v===n||(n===''&&v==null)?'selected':''}>${n===''?'—':n}</option>`).join('');
  let rows='', curD=0;
  IFBR_ACTS.forEach((a,i)=>{
-  if(a.d!==curD){ curD=a.d; rows+=`<div style="font-weight:700;font-size:15px;margin:18px 0 4px;color:var(--navy);">${a.d}. Domínio ${escapeHtml(IFBR_DOMAINS[a.d-1].name)}</div>`; }
-  rows+=`<div style="padding:10px 0;border-bottom:1px dashed var(--line);">
-   <div style="font-weight:600;font-size:14px;">${a.code} ${escapeHtml(a.name)}</div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:12.5px;">
-    <label>Sua pontuação <select data-ifbr="own" data-i="${i}" style="font-size:15px;padding:6px;">${opt(f.own[i])}</select></label>
-    <label>INSS · Serviço Social <select data-ifbr="ss" data-i="${i}" style="font-size:15px;padding:6px;">${opt(f.ss[i])}</select></label>
-    <label>INSS · Médico perito <select data-ifbr="mp" data-i="${i}" style="font-size:15px;padding:6px;">${opt(f.mp[i])}</select></label>
+  if(a.d!==curD){ curD=a.d; rows+=`<h2 class="dominio">${a.d}. Domínio ${escapeHtml(IFBR_DOMAINS[a.d-1].name)}</h2>`; }
+  rows+=`<div class="ativ">
+   <div class="sname">${a.code} ${escapeHtml(a.name)}</div>
+   <div class="ativ-notas">
+    <label>Sua pontuação <select data-ifbr="own" data-i="${i}">${opt(f.own[i])}</select></label>
+    <label>INSS · Serviço Social <select data-ifbr="ss" data-i="${i}">${opt(f.ss[i])}</select></label>
+    <label>INSS · Médico perito <select data-ifbr="mp" data-i="${i}">${opt(f.mp[i])}</select></label>
    </div>
-   <div style="font-size:12px;color:var(--muted);margin-top:6px;">Barreiras (assinalar quando a pontuação for 25 por causa de barreira externa): ${IFBR_BARRIERS.map(([c,l])=>`<label style="margin-right:8px;white-space:nowrap;"><input type="checkbox" data-bar="${i}" value="${c}" ${(f.barriers[i]||[]).includes(c)?'checked':''}> ${l}</label>`).join('')}</div>
+   <div class="barreiras"><p>Barreiras (assinalar quando a pontuação for 25 por causa de barreira externa):</p>${IFBR_BARRIERS.map(([c,l])=>`<label><input type="checkbox" data-bar="${i}" value="${c}" ${(f.barriers[i]||[]).includes(c)?'checked':''}> ${l}</label>`).join('')}</div>
   </div>`;
  });
- const chk=(group,key,label)=>`<label style="display:block;margin:4px 0;font-size:14px;"><input type="checkbox" data-${group}="${key}" ${f[group==='tipo'?'types':group==='emb'?'emb':'semAuxilio'][key]?'checked':''}> ${escapeHtml(label)}</label>`;
- return `<div class="topbar"><div class="brand">IFBr-A — ${escapeHtml(p.name)}<small>Preenchido pelo profissional</small></div><button class="mode-toggle" id="ifbrBack">Voltar</button></div>
+ const chk=(group,key,label)=>`<label class="marca"><input type="checkbox" data-${group}="${key}" ${f[group==='tipo'?'types':group==='emb'?'emb':'semAuxilio'][key]?'checked':''}> <span>${escapeHtml(label)}</span></label>`;
+ return topo('IFBr-A — '+escapeHtml(p.name),'Preenchido pelo profissional',{acao:'<button type="button" class="mode-toggle" id="ifbrBack">Voltar</button>'})+`
  <main>
-  <div class="card">
-   <p class="sub" style="margin-bottom:10px;">Índice de Funcionalidade Brasileiro aplicado à aposentadoria da pessoa com deficiência (Portaria Interministerial AGU/MPS/MF/SEDH/MP nº 1/2014). A pontuação deve refletir o <strong>desempenho</strong> (o que a pessoa faz no seu ambiente habitual), não a capacidade. Se varia com o ambiente ou a hora do dia, pontue o nível de maior dependência.</p>
-   <details><summary style="cursor:pointer;font-weight:600;">Escala de pontuação oficial (Quadro 1)</summary>${IFBR_SCALE.map(([n,t])=>`<p style="font-size:13.5px;margin:8px 0;"><strong>${n}</strong>: ${escapeHtml(t)}</p>`).join('')}</details>
-  </div>
-  <div class="card">
-   <label class="field">Data da avaliação</label><input type="text" id="ifbrDate" value="${escapeHtml(f.date||'')}" placeholder="AAAA-MM-DD">
-   <label class="field">Quem prestou as informações</label><input type="text" id="ifbrInformant" value="${escapeHtml(f.informant||'')}" placeholder="A própria pessoa, familiar, ambos...">
-   <label class="field">Tipo de deficiência</label>${IFBR_TYPES.map(([k,l])=>chk('tipo',k,l)).join('')}
-   <label class="field" style="margin-top:12px;">Modelo linguístico Fuzzy — questões emblemáticas (Formulário 4)</label>${IFBR_GROUPS.map(g=>chk('emb',g.key,g.label+': '+g.emb)).join('')}
-   <label class="field" style="margin-top:12px;">Não dispõe do auxílio de terceiros sempre que necessário</label>${IFBR_GROUPS.map(g=>chk('aux',g.key,g.label)).join('')}
-   <p class="sub" style="font-size:12.5px;margin:8px 0 0;">O sistema aplica o Fuzzy quando há o tipo de deficiência marcado, a condição de pontuação do Formulário 4 e a questão emblemática positiva (item 4.c da Portaria). O item "não dispõe do auxílio de terceiros" é registrado no relatório, mas não altera a conta automaticamente, porque sua aplicação tem leituras divergentes.</p>
-  </div>
-  <div class="card"><div id="ifbrResult"></div></div>
-  <div class="card">${rows}
-   <label class="field" style="margin-top:16px;">Observações / história clínica e social</label>
-   <textarea id="ifbrNotes" rows="5" style="width:100%;font-family:'Inter';font-size:14.5px;padding:12px;border:1.5px solid var(--line);border-radius:10px;">${escapeHtml(f.notes||'')}</textarea>
-  </div>
-  <div class="errtext" id="ifbrErr" style="display:none;"></div>
-  <button class="btn btn-primary" id="ifbrSave">Salvar avaliação IFBr-A</button>
- </main>`;
+  <section class="card vidro">
+   <p class="sub">Índice de Funcionalidade Brasileiro aplicado à aposentadoria da pessoa com deficiência (Portaria Interministerial AGU/MPS/MF/SEDH/MP nº 1/2014). A pontuação deve refletir o <strong>desempenho</strong> (o que a pessoa faz no seu ambiente habitual), não a capacidade. Se varia com o ambiente ou a hora do dia, pontue o nível de maior dependência.</p>
+   <details><summary>Escala de pontuação oficial (Quadro 1)</summary>${IFBR_SCALE.map(([n,t])=>`<p><strong>${n}</strong>: ${escapeHtml(t)}</p>`).join('')}</details>
+  </section>
+  <section class="card">
+   <label class="field" for="ifbrDate">Data da avaliação</label><input type="text" id="ifbrDate" value="${escapeHtml(f.date||'')}" placeholder="AAAA-MM-DD">
+   <label class="field" for="ifbrInformant">Quem prestou as informações</label><input type="text" id="ifbrInformant" value="${escapeHtml(f.informant||'')}" placeholder="A própria pessoa, familiar, ambos...">
+   <p class="field">Tipo de deficiência</p>${IFBR_TYPES.map(([k,l])=>chk('tipo',k,l)).join('')}
+   <p class="field">Modelo linguístico Fuzzy — questões emblemáticas (Formulário 4)</p>${IFBR_GROUPS.map(g=>chk('emb',g.key,g.label+': '+g.emb)).join('')}
+   <p class="field">Não dispõe do auxílio de terceiros sempre que necessário</p>${IFBR_GROUPS.map(g=>chk('aux',g.key,g.label)).join('')}
+   <p class="sub">O sistema aplica o Fuzzy quando há o tipo de deficiência marcado, a condição de pontuação do Formulário 4 e a questão emblemática positiva (item 4.c da Portaria). O item "não dispõe do auxílio de terceiros" é registrado no relatório, mas não altera a conta automaticamente, porque sua aplicação tem leituras divergentes.</p>
+  </section>
+  <section class="card"><div id="ifbrResult" aria-live="polite"></div></section>
+  <section class="card">${rows}
+   <label class="field" for="ifbrNotes">Observações / história clínica e social</label>
+   <textarea id="ifbrNotes" rows="5">${escapeHtml(f.notes||'')}</textarea>
+  </section>
+ </main>`+barra('<button type="button" class="btn btn-primary" id="ifbrSave">Salvar avaliação IFBr-A</button>',{erro:'<div id="ifbrErr" class="erro" role="alert" style="display:none"></div>'});
 },
 
 custom(){
@@ -2128,247 +2197,152 @@ custom(){
  const N=c.questions.length, saved=c.answers||[];
  if(!Array.isArray(state.customDraft)) state.customDraft=c.questions.map((q,i)=>saved[i]||'');
  if(!Number.isInteger(state.customIdx)){ const f=c.questions.findIndex((q,i)=>!saved[i]); state.customIdx=f<0?0:f; }
- const i=state.customIdx, done=c.questions.filter((q,k)=>saved[k]).length, pct=Math.round(done/N*100);
+ const i=state.customIdx, done=c.questions.filter((q,k)=>saved[k]).length, pct=Math.round(done/N*100), grava=activeRec&&activeRecIdx===i;
  const isSaved=!!saved[i] && saved[i]===(state.customDraft[i]||'').trim();
- return `<div class="topbar"><div class="brand">Perguntas do seu fisioterapeuta<small>Pergunta ${i+1} de ${N}</small></div></div>
+ return topo(`Pergunta ${i+1} de ${N}`,'Perguntas do seu fisioterapeuta',{pct})+`
  <main>
-   <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-bottom:6px;"><span>${done} de ${N} respondida${N>1?'s':''}</span><span>${pct}%</span></div>
-   <div style="background:var(--line);border-radius:20px;height:12px;overflow:hidden;margin-bottom:16px;"><div style="width:${pct}%;height:100%;background:var(--r1-txt);border-radius:20px;"></div></div>
-   ${i===0?`<div style="background:var(--r2-bg);border:1.5px solid var(--r2-txt);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:15px;line-height:1.5;"><strong>⚠️ Responda com sinceridade</strong>, exatamente como você está hoje. Não aumente e não diminua nada. Cada resposta é <strong>enviada na hora</strong> em que você toca em "Enviar resposta", então você pode parar e continuar depois pelo mesmo link.</div>`:''}
-   <div class="card">
-    <div style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Pergunta ${i+1} de ${N}</div>
-    <div class="qtext" style="font-size:20px;margin-bottom:18px;">${escapeHtml(c.questions[i])}</div>
-    ${SpeechRec?`<button class="btn" id="micBtn" style="width:100%;font-size:17px;padding:18px;background:${activeRec&&activeRecIdx===i?'#C00000':'#1D6F42'};color:#fff;margin-bottom:6px;">${activeRec&&activeRecIdx===i?'⏹ Toque aqui para PARAR de gravar':'🎤 Toque aqui para RESPONDER FALANDO'}</button>
-    <p class="sub" style="font-size:13.5px;margin:0 0 14px;">Fale normalmente. O que você falar aparece escrito no quadro abaixo para você conferir.</p>`:''}
-    <label class="field" style="margin-bottom:6px;">${SpeechRec?'Ou escreva aqui:':'Escreva aqui a sua resposta:'}</label>
-    <textarea id="cqOne" rows="6" placeholder="Sua resposta..." style="width:100%;font-family:'Inter';font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:#fbfbfc;resize:vertical;">${escapeHtml(state.customDraft[i]||'')}</textarea>
-    ${isSaved?`<div style="color:var(--r1-txt);font-weight:600;font-size:14px;margin-top:6px;">✓ Resposta já enviada. Se quiser, pode alterar e enviar de novo.</div>`:''}
-   </div>
-   <div class="errtext" id="customErr" style="display:none;margin:4px 0 12px;font-size:15px;"></div>
-   <button class="btn btn-primary" id="sendOneBtn" style="font-size:17px;padding:18px;">${i===N-1?'✓ Enviar resposta e terminar':'✓ Enviar resposta e ir para a próxima'}</button>
-   <div style="display:flex;gap:10px;margin-top:10px;">
-    <button class="btn btn-ghost" id="customPrevBtn" style="flex:1;">${i===0?'Voltar à lista':'← Pergunta anterior'}</button>
-   </div>
- </main>`;
+  ${i===0?`<section class="aviso ambar curto"><p>${ico('alerta')}<strong>Responda com sinceridade</strong>, exatamente como você está hoje. Não aumente e não diminua nada. Cada resposta é <strong>enviada na hora</strong> em que você toca em "Enviar resposta", então você pode parar e continuar depois pelo mesmo link.</p></section>`:''}
+  <h1 class="qtext">${escapeHtml(c.questions[i])}</h1>
+  <section class="card vidro">
+   ${SpeechRec?`<button type="button" class="btn fala" id="micBtn" style="background:${grava?'#C00000':'#1D6F42'}">${grava?'⏹ Toque aqui para PARAR de gravar':'🎤 Toque aqui para RESPONDER FALANDO'}</button>
+   <p class="sub">Fale normalmente. O que você falar aparece escrito no quadro abaixo para você conferir.</p>`:''}
+   <label class="field" for="cqOne">${SpeechRec?'Ou escreva aqui:':'Escreva aqui a sua resposta:'}</label>
+   <textarea id="cqOne" class="forte" rows="5" placeholder="Sua resposta...">${escapeHtml(state.customDraft[i]||'')}</textarea>
+   ${isSaved?`<p class="enviada">${ico('certo')}Resposta já enviada. Se quiser, pode alterar e enviar de novo.</p>`:''}
+  </section>
+  <p class="sub entre">${done} de ${N} respondida${N>1?'s':''}</p>
+  <button type="button" class="btn btn-ghost largo" id="customPrevBtn">${i===0?'Voltar à lista':'← Pergunta anterior'}</button>
+ </main>`+barra(`<button type="button" class="btn btn-primary" id="sendOneBtn">${i===N-1?'✓ Enviar resposta e terminar':'✓ Enviar resposta e ir para a próxima'}</button>`,{erro:'<div id="customErr" class="erro" role="alert" style="display:none"></div>'});
 },
-
 
 paused(){
  const p=progressInfo();
- return `<div class="topbar"><div class="brand">Gabriel dos Santos<small>Avaliação Funcional</small></div></div>
- <main><div class="center-msg">
-   <h1>Tudo bem, suas respostas estão salvas ✓</h1>
-   <div class="card" style="text-align:left;margin:16px 0;">${progressBarHtml(p)}
-    <p style="font-size:16px;margin:14px 0 6px;">Faltam <strong>${p.remaining}</strong> de ${p.total} (cerca de ${p.minutes} minuto${p.minutes>1?'s':''}).</p>
-    <p class="sub" style="margin:0;">Seu fisioterapeuta precisa de todas as respostas para fazer o laudo. Quando puder, abra <strong>o mesmo link</strong> que você recebeu e continue de onde parou.</p>
-   </div>
-   <button class="btn btn-primary" id="resumeBtn">Na verdade, quero continuar agora</button>
- </div></main>`;
+ return topo('Gabriel dos Santos','Avaliação Funcional')+`
+ <main class="center-msg">
+  <span class="selo" aria-hidden="true">${ico('certo')}</span>
+  <h1>Tudo bem, suas respostas estão salvas</h1>
+  <section class="card vidro">${progressBarHtml(p)}
+   <p class="destaque">Faltam ${p.remaining} de ${p.total} (cerca de ${p.minutes} minuto${p.minutes>1?'s':''}).</p>
+   <p class="sub">Seu fisioterapeuta precisa de todas as respostas para fazer o laudo. Quando puder, abra <strong>o mesmo link</strong> que você recebeu e continue de onde parou.</p>
+  </section>
+ </main>`+barra('<button type="button" class="btn btn-primary" id="resumeBtn">Na verdade, quero continuar agora</button>');
 },
 
 thanks(){
- return `<div class="topbar"><div class="brand">Gabriel dos Santos<small>Avaliação Funcional</small></div></div>
- <main><div class="center-msg">
-   <h1>Recebido ✓</h1>
-   <p class="sub">Obrigado, ${state.patientName.split(' ')[0]}. Suas respostas foram enviadas para o seu fisioterapeuta.</p>
-   ${scheduleWidgetHtml()}
- </div></main>`;
+ return topo('Gabriel dos Santos','Avaliação Funcional')+`
+ <main class="center-msg fim">
+  <span class="selo" aria-hidden="true">${ico('certo')}</span>
+  <h1>Obrigado, ${escapeHtml(state.patientName.split(' ')[0])}.</h1>
+  <p class="sub">Recebi suas respostas e vou ver todas.</p>
+ </main>`;
 },
 
 invalidLink(){
- return `<div class="topbar"><div class="brand">Gabriel dos Santos<small>Avaliação Funcional</small></div></div>
- <main><div class="center-msg">
-   <h1>Link não encontrado</h1>
-   <p class="sub">Esse endereço não foi encontrado. Confirme se copiou o link completo, ou entre em contato com seu fisioterapeuta para receber um novo.</p>
- </div></main>`;
+ return topo('Gabriel dos Santos','Avaliação Funcional')+`
+ <main class="center-msg">
+  <span class="selo neutro" aria-hidden="true">${ico('link')}</span>
+  <h1>Link não encontrado</h1>
+  <p class="sub">Esse endereço não foi encontrado. Confirme se copiou o link completo, ou entre em contato com seu fisioterapeuta para receber um novo.</p>
+ </main>`;
 },
 
 adminGate(){
- return `<div class="topbar"><div class="brand">Área do profissional<small>Digite seu PIN</small></div>
-   <button class="mode-toggle" id="toPatient">Voltar</button></div>
+ return topo('Área do profissional','Digite seu PIN',{acao:'<button type="button" class="mode-toggle" id="toPatient">Voltar</button>'})+`
  <main>
-   <div class="card">
-     <label class="field">PIN de acesso</label>
-     <input type="text" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" autofocus
-       style="text-align:center;font-family:'IBM Plex Mono',monospace;font-size:26px;letter-spacing:.3em;">
-     ${state.authError?`<div class="errtext">${state.authError}</div>`:''}
-     <button class="btn btn-primary" id="loginBtn">Entrar</button>
-     <p class="sub" style="margin-top:14px;margin-bottom:0;font-size:12.5px;">Depois da primeira vez, este navegador lembra de você — não vai pedir de novo.</p>
-   </div>
+  <div class="card vidro">
+   <label class="field" for="pin">PIN de acesso</label>
+   <input type="text" class="pin" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" autocomplete="off" autofocus>
+   ${state.authError?`<div class="erro" role="alert">${state.authError}</div>`:''}
+   <button type="button" class="btn btn-primary largo" id="loginBtn">Entrar</button>
+   <p class="sub">Depois da primeira vez, este navegador lembra de você — não vai pedir de novo.</p>
+  </div>
  </main>`;
 },
 
 dashboard(){
- const q = (state._search||'').toLowerCase();
- const filtered = state.patients.filter(p=>p.name.toLowerCase().includes(q));
- const rows = filtered.map(p=>{
-  const open = state.openPatient===p.id;
-  const keys = Object.keys(p.responses||{}).filter(k=>k!==CUSTOM_KEY);
-  const inner = keys.map(k=>{
-   const r = p.responses[k];
-   const qdef = QUESTIONNAIRES[k] || {title:k};
-   const effective=effectiveStatus(k,r);
-   const pillsHtml='<span class="pill" style="background:var(--gray-bg);color:var(--gray-txt)">'+statusLabel(effective)+'</span>';
-   const detail=scoreLines(k,r).map(escapeHtml).join('<br>');
-   const detailKey = p.id+'::'+k;
-   const isOpen = !!state.openDetails[detailKey];
-   const canExpand = true;
-   return `<div class="score-line" style="flex-direction:column;align-items:stretch;">
-     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-       <div><div class="sname">${qdef.title}</div>${(k==='eva'||k==='psfs')?`<div style="margin-top:6px;">${detail}</div>`:`<div class="sdetail">${detail}</div>`}</div>
-       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-         ${pillsHtml}
-         ${canExpand?`<button class="del-link" style="color:var(--blue);" data-toggledetail="${detailKey}">${isOpen?'ocultar':'ver respostas'}</button>`:''}
-       </div>
-     </div>
-     ${(canExpand && isOpen) ? renderItemDetail(k, r) : ''}
+ const q=(state._search||'').toLowerCase();
+ const filtered=state.patients.filter(p=>p.name.toLowerCase().includes(q));
+ const rows=filtered.map(p=>{
+  const open=state.openPatient===p.id, keys=Object.keys(p.responses||{}).filter(k=>k!==CUSTOM_KEY);
+  const inner=keys.map(k=>{
+   const r=p.responses[k], detailKey=p.id+'::'+k, isOpen=!!state.openDetails[detailKey];
+   return `<div class="score-line">
+    <div class="score-topo"><div class="sname">${(QUESTIONNAIRES[k]||{title:k}).title}</div><span class="pill">${statusLabel(effectiveStatus(k,r))}</span></div>
+    <div class="sdetail${k==='eva'||k==='psfs'?' forte':''}">${scoreLines(k,r).map(escapeHtml).join('<br>')}</div>
+    <button type="button" class="del-link ver" id="ver-${detailKey}" data-toggledetail="${detailKey}" aria-expanded="${isOpen}">${isOpen?'ocultar':'ver respostas'}</button>
+    ${isOpen?renderItemDetail(k,r):''}
    </div>`;
-  }).join('') || `<p class="sub" style="margin:12px 0;">Nenhum questionário respondido ainda.</p>`;
-  const actionsHtml = (keys.length||customOf(p)||p.ifbr) ? `<div style="display:flex;gap:8px;margin-bottom:14px;">
-      <button class="btn btn-ghost" style="flex:1;" data-copyreport="${p.id}">📋 Copiar tudo</button>
-      <button class="btn btn-ghost" style="flex:1;" data-downloadreport="${p.id}">⬇ Baixar .txt</button>
-    </div>` : '';
-  return `<div class="patient-row">
-    <div class="patient-head" data-toggle="${p.id}">
-      <div><div class="patient-name">${p.name}</div><div class="patient-meta">${new Date(p.created_at).toLocaleString('pt-BR')} · ${keys.length}/${(p.assigned && p.assigned.length) ? p.assigned.length : QORDER.length} questionários</div></div>
-      <button class="del-link" data-del="${p.id}">excluir</button>
-    </div>
-    <div class="patient-body ${open?'open':''}">${actionsHtml}${inner}${haqReminderHtml(p)}${flagsHtml(p)}${customHtml(p)}${ifbrCardHtml(p)}</div>
-  </div>`;
+  }).join('')||'<p class="sub">Nenhum questionário respondido ainda.</p>';
+  const actionsHtml=(keys.length||customOf(p)||p.ifbr)?`<div class="dupla">
+    <button type="button" class="btn btn-ghost" data-copyreport="${p.id}">Copiar tudo</button>
+    <button type="button" class="btn btn-ghost" data-downloadreport="${p.id}">Baixar .txt</button>
+   </div>`:'';
+  return `<article class="patient-row${open?' aberto':''}">
+   <div class="patient-head" data-toggle="${p.id}">
+    <div><button type="button" class="patient-name" id="abre-${p.id}" aria-expanded="${open}">${escapeHtml(p.name)}</button><div class="patient-meta">${new Date(p.created_at).toLocaleString('pt-BR')} · ${keys.length}/${(p.assigned&&p.assigned.length)?p.assigned.length:QORDER.length} questionários</div></div>
+    <button type="button" class="del-link" data-del="${p.id}">excluir</button>
+   </div>
+   <div class="patient-body ${open?'open':''}">${open?actionsHtml+inner+haqReminderHtml(p)+flagsHtml(p)+customHtml(p)+ifbrCardHtml(p):''}</div>
+  </article>`;
  }).join('');
- const now = new Date();
- const upcomingSlots = (state.slots||[]).filter(s=>new Date(s.slot_time) >= now);
- const slotsHtml = upcomingSlots.length ? upcomingSlots.map(s=>{
-  const when = new Date(s.slot_time).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
-  const status = s.booked_by_name ? `Agendado — ${s.booked_by_name} (${s.booked_by_phone||'sem telefone'})` : 'Disponível';
-  const statusColor = s.booked_by_name ? 'var(--r3-txt)' : 'var(--r1-txt)';
-  return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);">
-    <div><div style="font-size:13.5px;font-weight:600;">${when}</div><div style="font-size:12.5px;color:${statusColor};">${status}</div></div>
-    <button class="del-link" data-delslot="${s.id}">excluir</button>
-  </div>`;
- }).join('') : `<p class="sub" style="margin:8px 0 0;">Nenhum horário cadastrado ainda.</p>`;
- return `<div class="topbar"><div class="brand">Painel do profissional<small>${state.patients.length} pacientes registrados</small></div>
-   <button class="mode-toggle" id="logoutBtn">Sair</button></div>
- <main>
-   <div class="card">
-     <label class="field">Agenda de teleconsultas (até 10 min)</label>
-     <p class="sub" style="margin-bottom:10px;">Suas janelas fixas de atendimento: 8h30–12h e 19h–22h. Escolha uma data e gere os horários de 10 em 10 minutos automaticamente.</p>
-     <div style="display:flex;gap:10px;margin-bottom:10px;">
-       <input type="date" id="bulkDate" style="flex:1;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;font-family:'Inter';font-size:15px;">
-       <button class="btn btn-primary" id="genDayBtn" style="white-space:nowrap;">Gerar esse dia</button>
-     </div>
-     <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;">
-       <span style="font-size:13.5px;color:var(--muted);">ou gere vários dias de uma vez:</span>
-       <input type="number" id="bulkDays" min="1" max="30" value="7" style="width:60px;padding:10px;border:1.5px solid var(--line);border-radius:10px;text-align:center;">
-       <span style="font-size:13.5px;color:var(--muted);">dias</span>
-       <button class="btn btn-ghost" id="genRangeBtn" style="white-space:nowrap;">Gerar</button>
-     </div>
-     <details style="margin-bottom:14px;">
-       <summary style="cursor:pointer;font-size:13px;color:var(--blue);">Adicionar um horário específico (fora do padrão)</summary>
-       <div style="display:flex;gap:10px;margin-top:10px;">
-         <input type="datetime-local" id="newSlotTime" style="flex:1;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;font-family:'Inter';font-size:15px;">
-         <button class="btn btn-ghost" id="addSlotBtn" style="white-space:nowrap;">+ Adicionar</button>
-       </div>
-     </details>
-     ${slotsHtml}
-   </div>
-   <div class="card">
-     <label class="field">Gerar link para um paciente específico</label>
-     <input type="text" id="newName" placeholder="Nome completo do paciente">
-     <input type="tel" id="newPhone" placeholder="Telefone (opcional)">
-     <label class="field" style="margin-top:4px;">Questionários deste caso</label>
-     <div style="position:relative;margin-bottom:10px;">
-       <input type="text" id="qSearch" placeholder="Buscar questionário (ex.: joelho, sono, trabalho)..." style="width:100%;font-family:'Inter';font-size:14.5px;padding:12px 14px 12px 38px;border:1.5px solid var(--line);border-radius:10px;">
-       <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--muted);pointer-events:none;">🔍</span>
-     </div>
-     <div style="display:flex;gap:10px;margin-bottom:10px;">
-       <button class="btn btn-ghost" id="markAllBtn" style="flex:1;font-size:13px;padding:10px;">Marcar todos</button>
-       <button class="btn btn-ghost" id="unmarkAllBtn" style="flex:1;font-size:13px;padding:10px;">Desmarcar todos</button>
-     </div>
-     <div style="margin-bottom:16px;max-height:360px;overflow-y:auto;">
-       ${activeKeys().map(k=>`<label class="qcheck-row" data-search="${(QUESTIONNAIRES[k].title+' '+(QUESTIONNAIRES[k].about||'')).toLowerCase()}" style="display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14.5px;border-bottom:1px dashed var(--line);">
-         <input type="checkbox" class="qcheck" value="${k}" ${canAdministerInstrument(k)?'checked':'disabled'} style="width:18px;height:18px;flex-shrink:0;">
-         <span><strong>${QUESTIONNAIRES[k].title}</strong><br><span style="color:var(--muted);font-size:12.5px;">${canAdministerInstrument(k)?(QUESTIONNAIRES[k].about||''):administrationLabel(k)}</span></span>
-       </label>`).join('')}
-       <p class="sub" id="qSearchEmpty" style="display:none;margin:10px 0 0;">Nenhum questionário encontrado com esse termo.</p>
-     </div>
-     <details style="margin-bottom:16px"><summary>Condições de uso dos demais instrumentos</summary>${QORDER.filter(k=>!canAdministerInstrument(k)&&!ASSIGNMENT_ALIASES[k]).map(k=>`<p><strong>${escapeHtml(LEGACY_INSTRUMENTS[k]?.title||k)}</strong>: ${escapeHtml(metaOf(k).note)} <a href="${escapeHtml(metaOf(k).source)}" target="_blank" rel="noopener noreferrer">Fonte</a></p>`).join('')}</details><label class="field" style="margin-top:4px;">Perguntas específicas deste paciente (opcional)</label><textarea id="customQs" rows="5" placeholder="Escreva uma pergunta por linha. Ex.:&#10;Me explica um dia normal no seu trabalho.&#10;Fez fisioterapia? Quanto tempo, e ajudou?" style="width:100%;font-family:'Inter';font-size:14.5px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:14px;resize:vertical;"></textarea><button class="btn btn-primary" id="genLinkBtn">Gerar link</button>
-     <div id="linkResult" style="display:none;margin-top:14px;padding:14px;background:var(--bg);border-radius:10px;">
-       <div id="linkText" style="font-family:'IBM Plex Mono',monospace;font-size:12px;word-break:break-all;"></div>
-       <button class="btn btn-ghost" id="copyLinkBtn" style="width:100%;margin-top:10px;">Copiar link</button>
-     </div>
-   </div>
-   <div style="display:flex;gap:10px;margin-bottom:18px;">
-     <input class="searchbar" id="search" placeholder="Buscar por nome..." value="${state._search||''}" style="margin-bottom:0;flex:1;">
-     <button class="btn btn-ghost" id="refreshBtn" style="white-space:nowrap;">↻ Atualizar</button>
-   </div>
-   ${filtered.length? rows : `<div class="empty">Nenhum paciente encontrado.<br>Envie o link desta página para o paciente responder.</div>`}
+ const now=new Date(), upcomingSlots=(state.slots||[]).filter(s=>new Date(s.slot_time)>=now);
+ const slotsHtml=upcomingSlots.length?`<div class="rola" data-rola="horarios">${upcomingSlots.map(s=>`<div class="horario${s.booked_by_name?' ocupado':''}">
+    <div><strong>${new Date(s.slot_time).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</strong><span>${s.booked_by_name?`Agendado — ${escapeHtml(s.booked_by_name)} · ${escapeHtml(s.booked_by_phone||'sem telefone')}`:'Disponível'}</span></div>
+    <button type="button" class="del-link" data-delslot="${s.id}">excluir</button>
+   </div>`).join('')}</div>`:'<p class="sub">Nenhum horário cadastrado ainda.</p>';
+ return topo('Painel do profissional',`${state.patients.length} pacientes registrados`,{acao:'<button type="button" class="mode-toggle" id="logoutBtn">Sair</button>'})+`
+ <main class="painel">
+  <div class="painel-lado">
+   <section class="card">
+    <h2>Agenda de teleconsultas (até 10 min)</h2>
+    <p class="sub">Suas janelas fixas de atendimento: 8h30–12h e 19h–22h. Escolha uma data e gere os horários de 10 em 10 minutos automaticamente.</p>
+    <div class="campos"><input type="date" id="bulkDate" aria-label="Data"><p class="falta">Escolha a data.</p><button type="button" class="btn btn-primary" id="genDayBtn">Gerar esse dia</button></div>
+    <div class="campos varios"><span>ou gere vários dias de uma vez:</span><input type="number" id="bulkDays" min="1" max="30" value="7" aria-label="Quantos dias"><span>dias</span><button type="button" class="btn btn-ghost" id="genRangeBtn">Gerar</button></div>
+    <details id="horarioAvulso"><summary>Adicionar um horário específico (fora do padrão)</summary>
+     <div class="campos"><input type="datetime-local" id="newSlotTime" aria-label="Data e hora"><button type="button" class="btn btn-ghost" id="addSlotBtn">+ Adicionar</button></div>
+    </details>
+    ${slotsHtml}
+   </section>
+   <section class="card">
+    <h2>Gerar link para um paciente específico</h2>
+    <input type="text" id="newName" placeholder="Nome completo do paciente" aria-label="Nome completo do paciente">
+    <p class="falta">Escreva o nome do paciente.</p>
+    <input type="tel" id="newPhone" placeholder="Telefone (opcional)" aria-label="Telefone (opcional)">
+    <p class="field">Questionários deste caso</p>
+    <div class="busca">${ico('lupa')}<input type="text" id="qSearch" placeholder="Buscar questionário (ex.: joelho, sono, trabalho)..." aria-label="Buscar questionário"></div>
+    <div class="dupla"><button type="button" class="btn btn-ghost" id="markAllBtn">Marcar todos</button><button type="button" class="btn btn-ghost" id="unmarkAllBtn">Desmarcar todos</button></div>
+    <div class="rola" data-rola="questionarios">
+     ${activeKeys().map(k=>`<label class="qcheck-row" data-search="${(QUESTIONNAIRES[k].title+' '+(QUESTIONNAIRES[k].about||'')).toLowerCase()}">
+      <input type="checkbox" class="qcheck" value="${k}" ${canAdministerInstrument(k)?'checked':'disabled'}>
+      <span><strong>${QUESTIONNAIRES[k].title}</strong><small>${canAdministerInstrument(k)?(QUESTIONNAIRES[k].about||''):administrationLabel(k)}</small></span>
+     </label>`).join('')}
+     <p class="sub" id="qSearchEmpty" style="display:none">Nenhum questionário encontrado com esse termo.</p>
+    </div>
+    <details id="condicoesUso"><summary>Condições de uso dos demais instrumentos</summary>${QORDER.filter(k=>!canAdministerInstrument(k)&&!ASSIGNMENT_ALIASES[k]).map(k=>`<p><strong>${escapeHtml(LEGACY_INSTRUMENTS[k]?.title||k)}</strong>: ${escapeHtml(metaOf(k).note)} <a href="${escapeHtml(metaOf(k).source)}" target="_blank" rel="noopener noreferrer">Fonte</a></p>`).join('')}</details>
+    <label class="field" for="customQs">Perguntas específicas deste paciente (opcional)</label>
+    <textarea id="customQs" rows="5" placeholder="Escreva uma pergunta por linha. Ex.:&#10;Me explica um dia normal no seu trabalho.&#10;Fez fisioterapia? Quanto tempo, e ajudou?"></textarea>
+    <button type="button" class="btn btn-primary largo" id="genLinkBtn">Gerar link</button>
+    <div id="linkResult" class="aviso azul curto" style="display:none">
+     <div id="linkText"></div>
+     <button type="button" class="btn btn-ghost largo" id="copyLinkBtn">Copiar link</button>
+    </div>
+   </section>
+  </div>
+  <div class="painel-pacientes">
+   <div class="campos"><div class="busca">${ico('lupa')}<input type="text" class="searchbar" id="search" placeholder="Buscar por nome..." aria-label="Buscar paciente por nome" value="${escapeHtml(state._search||'')}"></div><button type="button" class="btn btn-ghost" id="refreshBtn">${ico('girar')}Atualizar</button></div>
+   ${filtered.length?rows:'<div class="empty">Nenhum paciente encontrado.<br>Envie o link desta página para o paciente responder.</div>'}
+  </div>
  </main>`;
 }
 };
 
-function scheduleWidgetHtml(){
- if(state.scheduleStep==='no'){
-  return `<p class="sub" style="margin-top:18px;">Sem problema, obrigado!</p>`;
- }
- if(state.scheduleStep==='done'){
-  const slot = state.scheduleSlots.find(s=>s.id===state.selectedSlotId);
-  const when = slot ? new Date(slot.slot_time).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '';
-  return `<div class="card" style="margin-top:18px;text-align:left;">
-    <p class="sub" style="margin-bottom:0;">Teleconsulta agendada para <strong>${when}</strong>. Você vai receber a chamada nesse horário.</p>
-  </div>`;
- }
- if(state.scheduleStep==='slots'){
-  if(!state.scheduleSlots.length){
-   return `<div class="card" style="margin-top:18px;text-align:left;"><p class="sub" style="margin-bottom:0;">Não há horários disponíveis no momento. Fale direto com seu fisioterapeuta.</p></div>`;
-  }
-  const byDate = {};
-  state.scheduleSlots.forEach(s=>{
-   const d = new Date(s.slot_time);
-   const dateLabel = d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
-   byDate[dateLabel] = byDate[dateLabel] || [];
-   byDate[dateLabel].push(s);
-  });
-  const groups = Object.keys(byDate).map(dateLabel=>{
-   const btns = byDate[dateLabel].map(s=>{
-    const timeLabel = new Date(s.slot_time).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    return `<button class="opt" data-slot="${s.id}" style="display:inline-block;width:auto;margin:0 8px 8px 0;padding:10px 16px;">${timeLabel}</button>`;
-   }).join('');
-   return `<div style="margin-bottom:10px;"><div style="font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">${dateLabel}</div><div>${btns}</div></div>`;
-  }).join('');
-  return `<div class="card" style="margin-top:18px;text-align:left;">
-    <label class="field">Escolha um horário</label>
-    ${groups}
-  </div>`;
- }
- if(state.scheduleStep==='phone'){
-  const slot = state.scheduleSlots.find(s=>s.id===state.selectedSlotId);
-  const when = slot ? new Date(slot.slot_time).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '';
-  return `<div class="card" style="margin-top:18px;text-align:left;">
-    <p class="sub">Horário escolhido: <strong>${when}</strong></p>
-    <label class="field">Seu telefone com WhatsApp</label>
-    <input type="tel" id="schedPhone" placeholder="(00) 00000-0000">
-    <button class="btn btn-primary" id="confirmScheduleBtn" style="width:100%;">Confirmar agendamento</button>
-  </div>`;
- }
- return `<div class="card" style="margin-top:18px;text-align:left;">
-   <p class="sub" style="margin-bottom:14px;">Antes de você sair: você teria interesse em uma teleconsulta rápida (até 10 minutos) comigo?</p>
-   <div style="display:flex;gap:10px;">
-     <button class="btn btn-primary" id="schedYesBtn" style="flex:1;">Sim, quero agendar</button>
-     <button class="btn btn-ghost" id="schedNoBtn" style="flex:1;">Não, obrigado</button>
-   </div>
- </div>`;
-}
-
-function arcSvg(pct){
- const r=42, c=2*Math.PI*r, off = c - (c*pct/100);
- return `<svg width="104" height="104" viewBox="0 0 104 104">
-   <circle cx="52" cy="52" r="${r}" fill="none" stroke="#E4E6EB" stroke-width="8"/>
-   <circle cx="52" cy="52" r="${r}" fill="none" stroke="#1D2A44" stroke-width="8" stroke-linecap="round"
-     stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 52 52)"/>
-   <text x="52" y="58" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="20" fill="#1D2A44">${pct}°</text>
- </svg>`;
-}
+function nomeCurto(q){ return q.title.split(' — ')[0]; }
+/* Quando a pergunta só completa uma frase da orientação ("POR CAUSA DA MINHA COLUNA:"), a frase original aparece junto, em todas as perguntas. */
+function fraseBase(q){ const t=(q.intro||'').trim(); return (/^[^.!?]*\?$/.test(t)?t:(t.match(/[^.!?]+:$/)||[''])[0]).trim(); }
+/* Quem reabre um questionário já respondido vê a posição dele na lista, e não "7 de 6". */
+function ordemAtual(p){ return state.responsesLocal[state.qKey]?activeKeys(state.assignedKeys).indexOf(state.qKey)+1:p.done+1; }
+/* Notas de 0 a 10: viram botões de número, com o texto das duas pontas por extenso. Mesmas opções, mesma ordem. */
+function escala0a10(opts){ return opts.length===11 && opts.every((o,n)=>(n===0||n===10)?new RegExp('^'+n+'(\\s*—|$)').test(o):o===String(n)); }
 
 /* ---------- Bindings & fluxo ---------- */
 function bind(){
