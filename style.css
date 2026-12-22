@@ -59,6 +59,7 @@ h1+.sub{margin-top:10px;}
 .qtext{font:600 1.375rem/1.36 var(--fonte);letter-spacing:0;color:var(--titulo);margin:4px 2px 16px;}
 .qtext.comprida{font-size:1.25rem;}
 .ajuda{display:flex;gap:10px;margin:-4px 0 16px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.8);border:1.5px solid var(--linha);font-size:1.0625rem;line-height:1.5;color:var(--tinta);}
+.ajuda b{display:block;font-size:.9375rem;font-weight:600;color:var(--link);}
 .ajuda .ico{color:var(--link);margin-top:1px;}
 .opcoes{display:grid;gap:10px;}
 .opt{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:12px 15px;border-radius:18px;border:1.5px solid var(--borda);background:var(--vidro-forte);box-shadow:inset 0 1px 0 #fff,0 5px 14px rgba(3,36,89,.07);color:var(--tinta);font-size:1.125rem;font-weight:500;line-height:1.38;text-align:left;overflow:hidden;transition:transform .14s var(--toque);}
